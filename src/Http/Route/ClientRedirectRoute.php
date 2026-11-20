@@ -11,6 +11,7 @@ use Heptacom\AdminOpenAuth\Contract\Route\Exception\RedirectReceiveInvalidStateE
 use Heptacom\AdminOpenAuth\Database\ClientEntity;
 use Heptacom\AdminOpenAuth\Http\Route\Support\RedirectReceiveRoute;
 use Heptacom\AdminOpenAuth\Service\StateResolver;
+use Heptacom\AdminOpenAuth\Service\TrustedUrlService;
 use Nyholm\Psr7\Factory\Psr17Factory;
 use Shopware\Core\Framework\Context;
 use Shopware\Core\Framework\DataAbstractionLayer\EntityRepository;
@@ -24,7 +25,6 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Annotation\Route;
-use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
 final class ClientRedirectRoute extends AbstractController
 {
@@ -35,6 +35,7 @@ final class ClientRedirectRoute extends AbstractController
         private readonly RedirectBehaviourFactoryInterface $redirectBehaviourFactory,
         private readonly StateResolver $stateResolver,
         private readonly LoginInterface $login,
+        private readonly TrustedUrlService $trustedUrlService,
     ) {
     }
 
@@ -87,11 +88,7 @@ final class ClientRedirectRoute extends AbstractController
         }
 
         $statePayload = $login->payload ?? [];
-        $targetUrl = $statePayload['redirectTo'] ?? $this->generateUrl(
-            'administration.index',
-            [],
-            UrlGeneratorInterface::ABSOLUTE_URL
-        );
+        $targetUrl = $statePayload['redirectTo'] ?? $this->trustedUrlService->generateUrl('administration.index');
         $targetUrl = $this->enrichRedirectUrl($targetUrl, $oneTimeToken);
 
         // redirect with "303 See Other" to ensure the request method becomes GET

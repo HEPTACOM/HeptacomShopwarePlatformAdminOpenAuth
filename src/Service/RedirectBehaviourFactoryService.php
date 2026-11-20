@@ -9,14 +9,12 @@ use Heptacom\AdminOpenAuth\Contract\ModifiedRedirectBehaviourClientContract;
 use Heptacom\AdminOpenAuth\Contract\RedirectBehaviour;
 use Heptacom\AdminOpenAuth\Contract\RedirectBehaviourFactoryInterface;
 use Shopware\Core\Framework\Context;
-use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
-use Symfony\Component\Routing\RouterInterface;
 
 final class RedirectBehaviourFactoryService implements RedirectBehaviourFactoryInterface
 {
     public function __construct(
         private readonly ClientLoaderInterface $clientLoader,
-        private readonly RouterInterface $router
+        private readonly TrustedUrlService $trustedUrlService,
     ) {
     }
 
@@ -26,12 +24,9 @@ final class RedirectBehaviourFactoryService implements RedirectBehaviourFactoryI
 
         $behaviour = new RedirectBehaviour();
         $behaviour->expectState = true;
-        $behaviour->redirectUri = $this->router->generate(
+        $behaviour->redirectUri = $this->trustedUrlService->generateIdpUrl(
             'administration.heptacom.admin_open_auth.login',
-            [
-                'clientId' => $clientId,
-            ],
-            UrlGeneratorInterface::ABSOLUTE_URL
+            ['clientId' => $clientId]
         );
 
         if ($client instanceof ModifiedRedirectBehaviourClientContract) {

@@ -14,8 +14,6 @@ use Shopware\Core\Framework\DataAbstractionLayer\EntityRepository;
 use Shopware\Core\Framework\DataAbstractionLayer\Search\Criteria;
 use Shopware\Core\Framework\DataAbstractionLayer\Search\Filter\EqualsFilter;
 use Shopware\Core\Framework\DataAbstractionLayer\Search\Sorting\FieldSorting;
-use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
-use Symfony\Component\Routing\RouterInterface;
 
 final class OpenAuthenticationFlow implements OpenAuthenticationFlowInterface
 {
@@ -26,7 +24,7 @@ final class OpenAuthenticationFlow implements OpenAuthenticationFlowInterface
         private readonly EntityRepository $userEmailsRepository,
         private readonly EntityRepository $userKeysRepository,
         private readonly EntityRepository $userTokensRepository,
-        private readonly RouterInterface $router,
+        private readonly TrustedUrlService $trustedUrlService,
     ) {
     }
 
@@ -84,10 +82,9 @@ final class OpenAuthenticationFlow implements OpenAuthenticationFlowInterface
         return \array_values($this->getAvailableClients(new Criteria(), $context)
             ->map(fn (ClientEntity $client): array => [
                 'name' => $client->name,
-                'url' => $this->router->generate(
+                'url' => $this->trustedUrlService->generateUrl(
                     'administration.heptacom.admin_open_auth.remote_login',
-                    ['clientId' => $client->getId()],
-                    UrlGeneratorInterface::ABSOLUTE_URL
+                    ['clientId' => $client->getId()]
                 ),
             ]));
     }

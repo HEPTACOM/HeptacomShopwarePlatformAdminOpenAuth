@@ -10,9 +10,8 @@ use Heptacom\AdminOpenAuth\Component\Saml\Saml2ServiceProviderService;
 use Heptacom\AdminOpenAuth\Contract\Client\ClientContract;
 use Heptacom\AdminOpenAuth\Contract\ClientProvider\ClientProviderContract;
 use Heptacom\AdminOpenAuth\Contract\ConfigurationRefresherClientProviderContract;
+use Heptacom\AdminOpenAuth\Service\TrustedUrlService;
 use Symfony\Component\OptionsResolver\OptionsResolver;
-use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
-use Symfony\Component\Routing\RouterInterface;
 
 class Saml2ServiceProvider extends ClientProviderContract implements ConfigurationRefresherClientProviderContract
 {
@@ -21,7 +20,7 @@ class Saml2ServiceProvider extends ClientProviderContract implements Configurati
     public function __construct(
         private readonly string $appSecret,
         private readonly Saml2ServiceProviderService $saml2ServiceProviderService,
-        private readonly RouterInterface $router
+        private readonly TrustedUrlService $trustedUrlService
     ) {
     }
 
@@ -107,13 +106,13 @@ class Saml2ServiceProvider extends ClientProviderContract implements Configurati
         $config->setServiceProviderPrivateKey($decryptedPrivateKey);
 
         // Add routes to config
-        $config->setServiceProviderEntityId($this->router->generate('administration.heptacom.admin_open_auth.metadata', [
+        $config->setServiceProviderEntityId($this->trustedUrlService->generateIdpUrl('administration.heptacom.admin_open_auth.metadata', [
             'clientId' => $resolvedConfig['id'] ?? self::PROVIDER_NAME,
-        ], UrlGeneratorInterface::ABSOLUTE_URL));
+        ]));
 
-        $config->setServiceProviderAssertionUrl($this->router->generate('administration.heptacom.admin_open_auth.login', [
+        $config->setServiceProviderAssertionUrl($this->trustedUrlService->generateIdpUrl('administration.heptacom.admin_open_auth.login', [
             'clientId' => $resolvedConfig['id'] ?? self::PROVIDER_NAME,
-        ], UrlGeneratorInterface::ABSOLUTE_URL));
+        ]));
 
         // create client and discover IdP metadata
         $service = $this->saml2ServiceProviderService->createWithConfig($config);

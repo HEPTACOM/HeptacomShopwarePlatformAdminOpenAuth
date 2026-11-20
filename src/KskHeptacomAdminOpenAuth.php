@@ -14,6 +14,8 @@ final class KskHeptacomAdminOpenAuth extends Plugin
 
     public const CONFIG_MAX_SSO_SESSION_LIFETIME = 'KskHeptacomAdminOpenAuth.config.maxSsoSessionLifetime';
 
+    public const CONFIG_ADDITIONAL_ALLOWED_HOSTS = 'KskHeptacomAdminOpenAuth.config.additionalAllowedHosts';
+
     /**
      * All plugin tables that should be removed on uninstall.
      * The tables are removed in the order they are defined here.
