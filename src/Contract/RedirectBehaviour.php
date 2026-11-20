@@ -18,7 +18,8 @@ final class RedirectBehaviour extends Struct
         public bool $expectState = self::DEFAULT_EXPECT_STATE,
         public string $codeKey = self::DEFAULT_CODE_KEY,
         public string $stateKey = self::DEFAULT_STATE_KEY,
-        public ?string $redirectUri = null
+        public ?string $redirectUri = null,
+        public bool $bodyParametersOnly = false
     ) {
     }
 }

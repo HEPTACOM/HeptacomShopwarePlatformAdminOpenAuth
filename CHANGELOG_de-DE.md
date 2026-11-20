@@ -1,9 +1,14 @@
 # Unreleased
 
+**Hinzugefügt**
+
+* Mitschnitt der Assertion-ID je Client bis zum Ablauf der SAML Anfrage hinzugefügt
+
 **Geändert**
 
 * Abhängigkeit `onelogin/php-saml: ^4.5.0` angehoben auf aktuellere Version
 * Abhängigkeit `mtdowling/jmespath.php: ^2.9.4` angehoben auf aktuellere Version
+* SAML2 Anfragen akzeptieren die Parameter `SAMLResponse` und `RelayState` nur vom Request Body statt der Queryparametern
 
 **Entfernt**
 
