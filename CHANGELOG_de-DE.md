@@ -1,5 +1,13 @@
 # Unreleased
 
+**Geändert**
+
+* Abhängigkeit `onelogin/php-saml: ^4.5.0` angehoben auf aktuellere Version
+
+**Entfernt**
+
+* Unterstützung für `robrichards/xmlseclibs` unter 4.0.1 durch Konflikt mit `robrichards/xmlseclibs: <4.0.1` entfernt
+
 # 9.2.0
 
 **Hinzugefügt**

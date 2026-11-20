@@ -1,5 +1,13 @@
 # Unreleased
 
+**Changed**
+
+* Raised the dependency constraint `onelogin/php-saml: ^4.5.0` to bump minimum version
+
+**Removed**
+
+* Removed support for `robrichards/xmlseclibs` below 4.0.1 by adding a conflict with `robrichards/xmlseclibs: <4.0.1`
+
 # 9.2.0
 
 **Added**
