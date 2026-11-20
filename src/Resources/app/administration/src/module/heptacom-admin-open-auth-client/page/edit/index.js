@@ -38,6 +38,8 @@ export default {
             defaultActionTab: '',
             deletedRuleIds: [],
             deletedConditionIds: [],
+            unconditionalAdminRules: [],
+            showUnconditionalAdminModal: false,
         }
     },
 
@@ -70,6 +72,17 @@ export default {
             return criteria;
         },
 
+        clientUnconditionalAdminRuleIds() {
+            const acknowledgedLocally = Array.from(this.item?.rules ?? [])
+                .filter(rule => this.isAcknowledged(rule))
+                .map(rule => rule.id);
+
+            return this.unconditionalAdminRules
+                .filter(rule => rule.clientId === this.clientId && !rule.acknowledged)
+                .map(rule => rule.ruleId)
+                .filter(ruleId => !acknowledgedLocally.includes(ruleId));
+        },
+
         providerSlug() {
             return (this.item && this.item.provider ? this.item.provider : '')
                 .replace(/_/g, '-');
@@ -93,6 +106,7 @@ export default {
             Promise.all([
                 this.loadClient(),
                 this.loadActions(),
+                this.loadUnconditionalAdminRules(),
             ]).finally(() => {
                 this.isLoading = false;
             });
@@ -118,6 +132,114 @@ export default {
             if (actions.length > 0) {
                 this.defaultActionTab = actions[0].name;
             }
+        },
+
+        loadUnconditionalAdminRules() {
+            return this.HeptacomAdminOpenAuthRuleActionsApiService
+                .listUnconditionalAdminRules()
+                .then(rules => {
+                    this.unconditionalAdminRules = rules;
+                })
+                .catch(() => {
+                    this.unconditionalAdminRules = [];
+                });
+        },
+
+        // Conditions are nested in `children` in the editor, but may also be flat with a `parentId`
+        flattenConditions(conditions, parentId = null, flat = [], seen = new Set()) {
+            Array.from(conditions ?? []).forEach(condition => {
+                if (seen.has(condition.id)) {
+                    return;
+                }
+
+                seen.add(condition.id);
+                flat.push({ id: condition.id, parentId: condition.parentId ?? parentId, type: condition.type });
+                this.flattenConditions(condition.children, condition.id, flat, seen);
+            });
+
+            return flat;
+        },
+
+        // Mirrors UnconditionalAdminRuleDetector::isAlwaysTrue() and ClientRuleValidator::buildRule()
+        isAlwaysTrue(conditions) {
+            return this.evaluateChildren(this.flattenConditions(conditions), null, 'andContainer') === true;
+        },
+
+        evaluateChildren(conditions, parentId, containerType) {
+            const results = conditions
+                .filter(condition => condition.parentId === parentId && condition.type !== 'scriptRule')
+                .map(condition => this.evaluateCondition(conditions, condition));
+
+            switch (containerType) {
+                case 'andContainer':
+                    if (results.includes(false)) {
+                        return false;
+                    }
+
+                    return results.includes(null) ? null : true;
+                case 'orContainer':
+                    if (results.includes(true)) {
+                        return true;
+                    }
+
+                    return results.includes(null) ? null : false;
+                case 'notContainer':
+                    return results.length !== 1 || results[0] === null ? null : !results[0];
+                case 'xorContainer':
+                    return results.includes(null) ? null : results.filter(result => result).length === 1;
+                default:
+                    return null;
+            }
+        },
+
+        evaluateCondition(conditions, condition) {
+            if (condition.type === 'alwaysValid') {
+                return true;
+            }
+
+            if (['andContainer', 'orContainer', 'notContainer', 'xorContainer'].includes(condition.type)) {
+                return this.evaluateChildren(conditions, condition.id, condition.type);
+            }
+
+            return null;
+        },
+
+        isAcknowledged(rule) {
+            return rule.actionConfig?.unconditionalAdminAcknowledged === true;
+        },
+
+        acknowledgeRules(rules) {
+            rules.forEach(rule => {
+                rule.actionConfig = { ...rule.actionConfig, unconditionalAdminAcknowledged: true };
+            });
+        },
+
+        newUnconditionalAdminRules() {
+            return Array.from(this.item.rules ?? []).filter(rule => rule.actionConfig?.userBecomeAdmin === true
+                && !this.isAcknowledged(rule)
+                && !this.unconditionalAdminRules.some(known => known.ruleId === rule.id)
+                && this.isAlwaysTrue(rule.conditions));
+        },
+
+        onAcknowledgeClicked() {
+            this.acknowledgeRules(Array.from(this.item.rules ?? [])
+                .filter(rule => this.clientUnconditionalAdminRuleIds.includes(rule.id)));
+        },
+
+        onSaveClicked() {
+            if (this.newUnconditionalAdminRules().length > 0) {
+                this.showUnconditionalAdminModal = true;
+
+                return;
+            }
+
+            this.saveItem();
+        },
+
+        onConfirmUnconditionalAdmin() {
+            this.showUnconditionalAdminModal = false;
+            this.acknowledgeRules(this.newUnconditionalAdminRules());
+            this.saveItem();
         },
 
         cancelEdit() {

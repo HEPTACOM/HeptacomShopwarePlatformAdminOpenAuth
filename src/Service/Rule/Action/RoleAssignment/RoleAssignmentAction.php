@@ -8,6 +8,7 @@ use Heptacom\AdminOpenAuth\Contract\OAuthRuleScope;
 use Heptacom\AdminOpenAuth\Contract\RoleAssignment;
 use Heptacom\AdminOpenAuth\Contract\RuleActionInterface;
 use Heptacom\AdminOpenAuth\Database\ClientRuleEntity;
+use Heptacom\AdminOpenAuth\Service\Rule\UnconditionalAdminRuleDetector;
 use Shopware\Core\Framework\DataAbstractionLayer\EntityRepository;
 use Shopware\Core\Framework\DataAbstractionLayer\Search\Criteria;
 use Symfony\Component\DependencyInjection\Attribute\AsTaggedItem;
@@ -15,8 +16,13 @@ use Symfony\Component\DependencyInjection\Attribute\AsTaggedItem;
 #[AsTaggedItem('heptacom_open_auth.rule_action', priority: 1000)]
 class RoleAssignmentAction implements RuleActionInterface
 {
+    public const ACKNOWLEDGED_KEY = 'unconditionalAdminAcknowledged';
+
+    public const ACKNOWLEDGEMENT_KEY = 'unconditionalAdminAcknowledgement';
+
     public function __construct(
         private readonly EntityRepository $aclRoleRepository,
+        private readonly UnconditionalAdminRuleDetector $unconditionalAdminRuleDetector,
     ) {
     }
 
@@ -42,7 +48,17 @@ class RoleAssignmentAction implements RuleActionInterface
         }
 
         if (!$roleAssignment->isAdministrator) {
-            $roleAssignment->isAdministrator = $actionConfig['userBecomeAdmin'] ?? false;
+            $userBecomeAdmin = $actionConfig['userBecomeAdmin'] ?? false;
+
+            if ($userBecomeAdmin === true
+                && ($actionConfig[self::ACKNOWLEDGED_KEY] ?? false) !== true
+                && $this->unconditionalAdminRuleDetector->isUnconditionalAdminRule($rule->getId())
+            ) {
+                // the administrator flag is applied by the user resolver, which knows whether the user already is one
+                $roleAssignment->unacknowledgedAdministratorRules[$rule->getId()] = $rule->getClientId();
+            } else {
+                $roleAssignment->isAdministrator = $userBecomeAdmin;
+            }
         }
 
         $configuredRoleIds = $actionConfig['aclRoleIds'] ?? [];

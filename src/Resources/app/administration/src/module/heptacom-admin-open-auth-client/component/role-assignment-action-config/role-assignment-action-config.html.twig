@@ -10,4 +10,16 @@
             v-model:value="rule.actionConfig.aclRoleIds"
             :label="$t('heptacom-admin-open-auth-client.actions.heptacomAdminOpenAuthRoleAssignment.defaultAclRoles')"
     ></sw-entity-multi-id-select>
+
+    <sw-alert
+        v-if="acknowledgement"
+        :variant="acknowledgement.withdrawnAt ? 'neutral' : 'warning'"
+        :title="$t(acknowledgement.withdrawnAt ? acknowledgementSnippetPrefix + '.withdrawnTitle' : acknowledgementSnippetPrefix + '.title')"
+    >
+        <div>{{ acknowledgementBy }}</div>
+        <div>{{ acknowledgementRoles }}</div>
+        <div v-if="acknowledgement.withdrawnAt">
+            {{ $t(acknowledgementSnippetPrefix + '.withdrawn', { date: formatDate(acknowledgement.withdrawnAt) }) }}
+        </div>
+    </sw-alert>
 {% endblock %}
