@@ -34,10 +34,10 @@ final class ConfirmStateFactory implements ConfirmStateFactoryInterface
 
         $this->loginsRepository->create([[
             'clientId' => $clientId,
-            'userId' => $userId,
+            'expectedUserId' => $userId,
             'state' => $state,
             'browserBindingHash' => $this->loginBrowserBinding->bind(),
-            'type' => 'login',
+            'type' => 'confirm',
             'payload' => [
                 'redirectTo' => $this->router->generate(
                     'administration.heptacom.admin_open_auth.confirm',

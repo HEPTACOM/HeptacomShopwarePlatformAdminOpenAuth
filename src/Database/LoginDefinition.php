@@ -67,6 +67,8 @@ final class LoginDefinition extends EntityDefinition
 
             (new FkField('client_id', 'clientId', ClientDefinition::class))->addFlags(new Required()),
             new FkField('user_id', 'userId', UserDefinition::class),
+            new IdField('expected_user_id', 'expectedUserId'),
+            new DateTimeField('completed_at', 'completedAt'),
 
             new ManyToOneAssociationField('client', 'client_id', ClientDefinition::class, 'id', false),
             new ManyToOneAssociationField('user', 'user_id', UserDefinition::class, 'id', false),

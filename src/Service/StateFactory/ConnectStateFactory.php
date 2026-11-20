@@ -31,7 +31,7 @@ final class ConnectStateFactory implements ConnectStateFactoryInterface
 
         $this->loginsRepository->create([[
             'clientId' => $clientId,
-            'userId' => $userId,
+            'expectedUserId' => $userId,
             'state' => $state,
             'browserBindingHash' => $this->loginBrowserBinding->bind(),
             'type' => 'connect',

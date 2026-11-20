@@ -24,6 +24,10 @@ final class LoginEntity extends Entity
 
     public ?string $userId = null;
 
+    public ?string $expectedUserId = null;
+
+    public ?\DateTimeInterface $completedAt = null;
+
     public ?string $browserBindingHash = null;
 
     public ?string $oneTimeTokenHash = null;

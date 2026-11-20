@@ -50,7 +50,7 @@ final class UserResolver implements UserResolverInterface
         $mappedUserId = $this->findUserId($user, $clientId, $context);
         $isNew = false;
 
-        if ($userId !== null && $mappedUserId !== null && $userId !== $mappedUserId) {
+        if ($userId !== null && $userId !== $mappedUserId) {
             throw new UserMismatchException();
         }
 
