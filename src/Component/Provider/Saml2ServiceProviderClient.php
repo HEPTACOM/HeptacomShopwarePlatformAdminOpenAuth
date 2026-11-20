@@ -119,6 +119,7 @@ final class Saml2ServiceProviderClient extends ClientContract implements Metadat
     {
         $behaviour->stateKey = 'RelayState';
         $behaviour->codeKey = 'SAMLResponse';
+        $behaviour->bodyParametersOnly = true;
     }
 
     public function getInnerClient(): Saml2ServiceProviderService

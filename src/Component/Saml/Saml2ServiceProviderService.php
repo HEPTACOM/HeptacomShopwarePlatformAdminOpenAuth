@@ -8,6 +8,7 @@ use GuzzleHttp\Psr7\Request;
 use GuzzleHttp\Psr7\Uri;
 use OneLogin\Saml2\Auth;
 use OneLogin\Saml2\AuthnRequest;
+use OneLogin\Saml2\Constants;
 use OneLogin\Saml2\Error as OneLoginSaml2Error;
 use OneLogin\Saml2\Settings;
 use Psr\Cache\CacheItemPoolInterface;
@@ -19,6 +20,8 @@ class Saml2ServiceProviderService
 {
     public const ID_PREFIX = 'saml2_provider_';
     private const METADATA_CACHE_TTL = 900;
+    private const REPLAY_CACHE_MIN_TTL = 780;
+    private const REPLAY_CACHE_MAX_TTL = 86400;
 
     /**
      * @var array{request: array, get: array, post: array}|null
@@ -181,6 +184,8 @@ class Saml2ServiceProviderService
                 throw new OneLoginSaml2Error('Invalid response: ' . \implode(', ', $errors));
             }
 
+            $this->rejectReplay($auth);
+
             return $auth;
         } catch (\Exception $e) {
             $message = \sprintf('Could not verify SAMLResponse: %s', $e->getMessage());
@@ -200,6 +205,48 @@ class Saml2ServiceProviderService
     public function setConfig(Saml2ServiceProviderConfiguration $config): void
     {
         $this->config = $config;
+    }
+
+    /**
+     * @throws OneLoginSaml2Error
+     */
+    protected function rejectReplay(Auth $auth): void
+    {
+        /** @var string|null $assertionId */
+        $assertionId = $auth->getLastAssertionId();
+
+        if (!\is_string($assertionId) || $assertionId === '') {
+            throw new OneLoginSaml2Error('Invalid response: assertion has no ID');
+        }
+
+        // php-saml accepts the assertion until NotOnOrAfter plus its clock drift, the entry has to outlive that window
+        /** @var int|null $notOnOrAfter */
+        $notOnOrAfter = $auth->getLastAssertionNotOnOrAfter();
+        $ttl = $notOnOrAfter === null
+            ? self::REPLAY_CACHE_MAX_TTL
+            : $notOnOrAfter - \time() + Constants::ALLOWED_CLOCK_DRIFT;
+
+        if ($ttl > self::REPLAY_CACHE_MAX_TTL) {
+            throw new OneLoginSaml2Error('Invalid response: assertion is valid for too long');
+        }
+
+        $ttl = \max(self::REPLAY_CACHE_MIN_TTL, $ttl);
+
+        $item = $this->cache->getItem(\sprintf(
+            'heptacom-admin-open-auth_saml_assertion_%s',
+            \hash('sha256', $this->config->getServiceProviderEntityId() . '|' . $assertionId)
+        ));
+
+        if ($item->isHit()) {
+            throw new OneLoginSaml2Error('Invalid response: assertion was already used');
+        }
+
+        $item->set(true);
+        $item->expiresAfter($ttl);
+
+        if (!$this->cache->save($item)) {
+            throw new OneLoginSaml2Error('Invalid response: assertion could not be marked as used');
+        }
     }
 
     protected function getSaml2Settings(): Settings
