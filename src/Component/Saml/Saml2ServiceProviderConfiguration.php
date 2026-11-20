@@ -103,6 +103,7 @@ final class Saml2ServiceProviderConfiguration extends Struct
             'idp' => $idpSettings['idp'] ?? [],
             'security' => \array_merge([
                 'allowRepeatAttributeName' => true,
+                'destinationStrictlyMatches' => true,
                 'authnRequestsSigned' => true,
                 'rejectUnsolicitedResponsesWithInResponseTo' => true,
                 'relaxDestinationValidation' => false,

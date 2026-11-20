@@ -19,6 +19,7 @@ final class KskHeptacomAdminOpenAuth extends Plugin
 
     public const CONFIG_ENABLE_UNIFIED_REDIRECT_DOMAIN = 'KskHeptacomAdminOpenAuth.config.enableUnifiedRedirectDomain';
     public const CONFIG_UNIFIED_REDIRECT_DOMAIN = 'KskHeptacomAdminOpenAuth.config.unifiedRedirectDomain';
+    public const CONFIG_ADDITIONAL_ALLOWED_HOSTS = 'KskHeptacomAdminOpenAuth.config.additionalAllowedHosts';
 
     /**
      * All plugin tables that should be removed on uninstall.

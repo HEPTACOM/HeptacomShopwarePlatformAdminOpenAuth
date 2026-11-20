@@ -16,6 +16,7 @@
 * Added new APP_SECRET encrypted secret field for client configuration for complex security requirements
 * Added table `heptacom_admin_open_auth_sso_refresh_token` to remember the SSO login time of refresh tokens
 * Added plugin setting `maxSsoSessionLifetime` (default: 12 hours) to allow for the force of a daily re-login
+* Added setting "Additional administration hosts" (`additionalAllowedHosts`) to list further host names under which the administration may be reached
 
 **Changed**
 
@@ -38,6 +39,8 @@
 
 * Fixed login with an identity provider response lacking a user identifier or a valid e-mail address to ensure Shopware will receive an e-mail address
 * Changed SAML2 provider setting `requestedAuthnContext` for complex IdPs
+* Changed redirects for all flows to work with the new hosts setting and the existing unified redirect domain
+* Changed usage of Entity-ID and ACS-URL for JumpCloud and SAML2 flows to work with the new hosts setting and the existing unified redirect domain
 
 # 9.2.0
 

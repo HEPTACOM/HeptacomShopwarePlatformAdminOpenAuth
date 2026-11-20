@@ -11,6 +11,7 @@ use OneLogin\Saml2\AuthnRequest;
 use OneLogin\Saml2\Constants;
 use OneLogin\Saml2\Error as OneLoginSaml2Error;
 use OneLogin\Saml2\Settings;
+use OneLogin\Saml2\Utils;
 use Psr\Cache\CacheItemPoolInterface;
 use Psr\Http\Client\ClientExceptionInterface;
 use Psr\Http\Client\ClientInterface;
@@ -177,6 +178,7 @@ class Saml2ServiceProviderService
         $responseException = null;
 
         try {
+            $this->pinSelfUrlToAssertionUrl();
             $auth = new Auth($this->config->getOneLoginSettings());
             $auth->processResponse(self::ID_PREFIX . $relayState);
             $errors = $auth->getErrors();
@@ -201,6 +203,7 @@ class Saml2ServiceProviderService
 
             throw new Saml2Exception($message, $e);
         } finally {
+            Utils::setBaseURL('');
             $this->restoreSuperGlobals();
         }
     }
@@ -361,6 +364,24 @@ class Saml2ServiceProviderService
         ];
 
         $_REQUEST = [...$_GET, ...$_POST];
+    }
+
+    /**
+     * Destination and Recipient are compared with the URL php-saml derives from the request, so it must not follow the Host header.
+     */
+    protected function pinSelfUrlToAssertionUrl(): void
+    {
+        $assertionUrl = \parse_url($this->config->getServiceProviderAssertionUrl());
+
+        if (!\is_array($assertionUrl) || !isset($assertionUrl['scheme'], $assertionUrl['host'])) {
+            throw new Saml2Exception('Service provider assertion URL is invalid');
+        }
+
+        $https = \strtolower($assertionUrl['scheme']) === 'https';
+
+        Utils::setSelfProtocol($https ? 'https' : 'http');
+        Utils::setSelfHost($assertionUrl['host']);
+        Utils::setSelfPort((int) ($assertionUrl['port'] ?? ($https ? 443 : 80)));
     }
 
     /**

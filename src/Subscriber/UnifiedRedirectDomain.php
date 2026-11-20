@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Heptacom\AdminOpenAuth\Subscriber;
 
 use Heptacom\AdminOpenAuth\Database\LoginDefinition;
+use Heptacom\AdminOpenAuth\Service\TrustedUrlService;
 use Shopware\Core\Framework\DataAbstractionLayer\Event\EntityWriteEvent;
 use Shopware\Core\Framework\DataAbstractionLayer\Write\Command\InsertCommand;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
@@ -14,6 +15,7 @@ final readonly class UnifiedRedirectDomain implements EventSubscriberInterface
 {
     public function __construct(
         private RequestStack $requestStack,
+        private TrustedUrlService $trustedUrlService,
     ) {
     }
 
@@ -41,7 +43,9 @@ final readonly class UnifiedRedirectDomain implements EventSubscriberInterface
                     throw new \RuntimeException('Decoded payload is not an array', 1775050147);
                 }
 
-                $payload['originUrl'] = $this->requestStack->getMainRequest()?->getUriForPath('/');
+                $payload['originUrl'] = $this->trustedUrlService->resolveOriginUrl(
+                    $this->requestStack->getMainRequest()?->getUriForPath('/')
+                );
 
                 $command->addPayload('payload', \json_encode($payload, \JSON_THROW_ON_ERROR));
             } catch (\JsonException) {
