@@ -14,6 +14,7 @@ use Heptacom\AdminOpenAuth\Http\Route\Support\RedirectReceiveRoute;
 use Heptacom\AdminOpenAuth\Http\Route\Support\UserRedirectAuthenticationEvent;
 use Heptacom\AdminOpenAuth\KskHeptacomAdminOpenAuth;
 use Heptacom\AdminOpenAuth\Service\StateResolver;
+use Heptacom\AdminOpenAuth\Service\TrustedUrlService;
 use Nyholm\Psr7\Factory\Psr17Factory;
 use Shopware\Core\Framework\Context;
 use Shopware\Core\Framework\DataAbstractionLayer\EntityRepository;
@@ -29,7 +30,6 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
-use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
 final class ClientRedirectRoute extends AbstractController
 {
@@ -45,6 +45,7 @@ final class ClientRedirectRoute extends AbstractController
         private readonly EventDispatcherInterface $eventDispatcher,
         private readonly SystemConfigService $systemConfigService,
         private readonly LoginInterface $login,
+        private readonly TrustedUrlService $trustedUrlService,
     ) {
     }
 
@@ -103,11 +104,7 @@ final class ClientRedirectRoute extends AbstractController
         }
 
         $statePayload = $login->payload ?? [];
-        $targetUrl = $statePayload['redirectTo'] ?? $this->generateUrl(
-            'administration.index',
-            [],
-            UrlGeneratorInterface::ABSOLUTE_URL
-        );
+        $targetUrl = $statePayload['redirectTo'] ?? $this->trustedUrlService->generateUrl('administration.index');
         $targetUrl = $this->enrichRedirectUrl($targetUrl, $statePayload['originUrl'] ?? null, $oneTimeToken);
 
         // redirect with "303 See Other" to ensure the request method becomes GET
@@ -127,7 +124,7 @@ final class ClientRedirectRoute extends AbstractController
 
         // merge origin and target url
         if ($this->systemConfigService->getBool(KskHeptacomAdminOpenAuth::CONFIG_ENABLE_UNIFIED_REDIRECT_DOMAIN)) {
-            $originUrlParts = \parse_url($originUrl ?? '');
+            $originUrlParts = \parse_url($this->trustedUrlService->resolveOriginUrl($originUrl));
 
             if (\array_key_exists('scheme', $originUrlParts) && \array_key_exists('host', $originUrlParts)) {
                 $targetUrlParts['scheme'] = $originUrlParts['scheme'];

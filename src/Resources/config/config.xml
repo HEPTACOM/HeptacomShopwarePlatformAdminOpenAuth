@@ -57,4 +57,17 @@
             <helpText lang="de-DE">Diese Domain wird vom Identity Provider verwendet, um den Nutzer zurück zum Shop zu leiten. Wenn leer, wird APP_URL verwendet.</helpText>
         </input-field>
     </card>
+
+    <card>
+        <title>Trusted hosts</title>
+        <title lang="de-DE">Vertrauenswürdige Hosts</title>
+
+        <input-field type="textarea">
+            <name>additionalAllowedHosts</name>
+            <label>Additional administration hosts</label>
+            <label lang="de-DE">Zusätzliche Administrations-Hosts</label>
+            <helpText>One host name per line. Absolute URLs (redirect URI, SAML entity ID and ACS URL, login redirects) are only built from the host of the current request if it is APP_URL, the redirect domain or listed here. Otherwise APP_URL is used.</helpText>
+            <helpText lang="de-DE">Ein Hostname pro Zeile. Absolute URLs (Redirect-URI, SAML-Entity-ID und ACS-URL, Login-Weiterleitungen) werden nur dann aus dem Host des aktuellen Requests gebildet, wenn er APP_URL, die Redirect Domain oder hier aufgeführt ist. Andernfalls wird APP_URL verwendet.</helpText>
+        </input-field>
+    </card>
 </config>
