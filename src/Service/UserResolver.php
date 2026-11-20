@@ -17,6 +17,7 @@ use Heptacom\AdminOpenAuth\Contract\UserKeyInterface;
 use Heptacom\AdminOpenAuth\Contract\UserResolverInterface;
 use Heptacom\AdminOpenAuth\Contract\UserTokenInterface;
 use Heptacom\AdminOpenAuth\Exception\UserMismatchException;
+use Psr\Log\LoggerInterface;
 use Shopware\Core\Defaults;
 use Shopware\Core\Framework\Api\Acl\Role\AclUserRoleDefinition;
 use Shopware\Core\Framework\Context;
@@ -49,7 +50,8 @@ final readonly class UserResolver implements UserResolverInterface
         private UserKeyInterface $userKey,
         private UserTokenInterface $userToken,
         private ClientFeatureCheckerInterface $clientFeatureChecker,
-        private MediaUploadService $mediaUploadService
+        private MediaUploadService $mediaUploadService,
+        private LoggerInterface $logger,
     ) {
     }
 
@@ -100,7 +102,7 @@ final readonly class UserResolver implements UserResolverInterface
 
         $this->login->setCredentials($state, $userId, $context);
 
-        $userChangeSet = $this->getUserInfoChangeSet($user, $isNew, $clientId, $context);
+        $userChangeSet = $this->getUserInfoChangeSet($user, $userId, $isNew, $clientId, $context);
 
         $this->updateUser($userId, $userChangeSet, $isNew);
     }
@@ -153,7 +155,7 @@ final readonly class UserResolver implements UserResolverInterface
         return null;
     }
 
-    protected function getUserInfoChangeSet(User $user, bool $isNew, string $clientId, Context $context): array
+    protected function getUserInfoChangeSet(User $user, string $userId, bool $isNew, string $clientId, Context $context): array
     {
         $userChangeSet = [];
 
@@ -176,9 +178,11 @@ final readonly class UserResolver implements UserResolverInterface
 
         $roleAssignment = $user->getExtensionOfType('roleAssignment', RoleAssignment::class);
         if ($roleAssignment instanceof RoleAssignment) {
-            $userChangeSet['admin'] = $roleAssignment->isAdministrator;
+            $isAdministrator = $roleAssignment->isAdministrator
+                || $this->keepsAdministrator($roleAssignment, $user, $userId, $isNew);
+            $userChangeSet['admin'] = $isAdministrator;
 
-            if (!$roleAssignment->isAdministrator) {
+            if (!$isAdministrator) {
                 $userChangeSet['aclRoles'] = $roleAssignment->roleIds;
             }
         } else {
@@ -187,6 +191,36 @@ final readonly class UserResolver implements UserResolverInterface
         }
 
         return \array_filter($userChangeSet, static fn ($value) => $value !== null);
+    }
+
+    /**
+     * Rules that are unconditional and not acknowledged only keep the administrator flag of existing administrators.
+     */
+    protected function keepsAdministrator(RoleAssignment $roleAssignment, User $user, string $userId, bool $isNew): bool
+    {
+        if ($roleAssignment->unacknowledgedAdministratorRules === []) {
+            return false;
+        }
+
+        $isAdministrator = !$isNew && (bool) $this->connection->createQueryBuilder()
+            ->select('admin')
+            ->from(UserDefinition::ENTITY_NAME)
+            ->where('id = :id')
+            ->setParameter('id', Uuid::fromHexToBytes($userId))
+            ->executeQuery()
+            ->fetchOne();
+
+        if (!$isAdministrator) {
+            foreach ($roleAssignment->unacknowledgedAdministratorRules as $ruleId => $ruleClientId) {
+                $this->logger->error('Rule would make the user administrator but has no conditions and was not acknowledged. The user does not become administrator. Review the rule in the client settings and acknowledge it if every user of the identity provider is meant to be administrator.', [
+                    'ruleId' => $ruleId,
+                    'clientId' => $ruleClientId,
+                    'user' => $user->primaryKey,
+                ]);
+            }
+        }
+
+        return $isAdministrator;
     }
 
     protected function updateUser(string $userId, array $userChangeSet, bool $isNew): void

@@ -13,6 +13,14 @@ class HeptacomAdminOpenAuthRuleActionsApiService extends ApiService {
             .get(`_action/${this.getApiBasePath()}/list`, { headers })
             .then(response => ApiService.handleResponse(response));
     }
+
+    listUnconditionalAdminRules() {
+        const headers = this.getBasicHeaders();
+
+        return this.httpClient
+            .get(`_action/${this.getApiBasePath()}/unconditional-admin-rules`, { headers })
+            .then(response => ApiService.handleResponse(response));
+    }
 }
 
 export default HeptacomAdminOpenAuthRuleActionsApiService;

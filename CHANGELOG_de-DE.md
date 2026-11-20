@@ -9,6 +9,9 @@
 * Fehlercode `1795701277` und Warnung im Log hinzugefügt, wenn ein One-Time-Token auf einem anderen Host eingelöst wird als dem, auf dem der Login gestartet wurde, sowie eine Benachrichtigung in der Administration mit einem Link zur Administration auf diesem Host
 * `LoginInterface::createOneTimeToken()` hinzugefügt, um einen separaten, kurzlebigen One-Time-Token für den Login nutzen zu können
 * Cookie `heptacom_admin_open_auth_binding` (`HttpOnly`, `SameSite=Lax`, `Secure` bei HTTPS) hinzugefügt
+* Warnhinweis in Provider-Liste und Provider-Bearbeitung der Administration für Regeln, die jeden Benutzer zum Administrator machen
+* Bei jedem Login, bei dem eine solche Regel Administratorrechte vergibt, wird ein Warnhinweis protokolliert.
+* Neue Einstellung `unconditionalAdminAcknowledged` in der Aktionskonfiguration von Rollenzuweisungsregeln
 
 **Geändert**
 
@@ -19,6 +22,7 @@
 * Jira OAuth geändert um eigene Anfragen auf `api.atlassian.com` und `auth.atlassian.com` zu beschränken
 * Die `@odata.nextLink`-Paginierung der OData-Request-Regeln ist auf 10 Seiten begrenzt
 * `LoginInterface::pop()` erwartet nun das neue One-Time-Token statt des States und für Login und Bestätigung integriert
+* Beim Speichern einer Regel, die jeden Benutzer zum Administrator macht, muss dies nun bestätigt werden.
 
 **Entfernt**
 

@@ -9,6 +9,9 @@
 * Added error code `1795701277` and a warning log entry, when a one-time token is redeemed on a different host than the one that started the login, and a notification in the administration with a link to the administration on that host
 * Added `LoginInterface::createOneTimeToken()` to provide a separate, short-lived one-time token for each login
 * Added cookie `heptacom_admin_open_auth_binding` to the admin login process
+* Added a confirmation when saving a rule that makes every user an administrator.
+* Added a warning log entry on login whenever such a rule grants administrator rights.
+* Added the rule setting `unconditionalAdminAcknowledged` to the action configuration of role assignment rules. A migration sets it to `false` for all rules that are affected at update time. A rule that is new or changed to this shape without the setting is treated as not acknowledged.
 
 **Changed**
 
@@ -19,6 +22,7 @@
 * Changed Jira OAuth to limit its own requests to `api.atlassian.com` and `auth.atlassian.com`
 * Limited `@odata.nextLink` pagination of the OData request rules to 10 pages
 * Changed `LoginInterface::pop()` use the new one-item token for login and confirmation
+* Changed role assignment rules that make every user an administrator to need an acknowledgement
 
 **Removed**
 

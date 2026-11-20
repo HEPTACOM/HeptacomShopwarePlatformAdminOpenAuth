@@ -10,6 +10,7 @@ export default {
     inject: [
         'acl',
         'repositoryFactory',
+        'HeptacomAdminOpenAuthRuleActionsApiService',
     ],
 
     mixins: [
@@ -20,6 +21,7 @@ export default {
         return {
             isLoading: true,
             items: null,
+            unconditionalAdminClientIds: [],
         }
     },
 
@@ -60,6 +62,12 @@ export default {
                     label: this.$t('heptacom-admin-open-auth-client.pages.listing.columns.name'),
                     routerLink: 'heptacom.admin.open.auth.client.edit'
                 }, {
+                    property: 'unconditionalAdmin',
+                    label: '',
+                    allowResize: false,
+                    sortable: false,
+                    width: '50px'
+                }, {
                     property: 'provider',
                     label: this.$t('heptacom-admin-open-auth-client.pages.listing.columns.provider')
                 }, {
@@ -87,7 +95,10 @@ export default {
         loadData() {
             this.isLoading = true;
 
-            this.loadClients().then(() => {
+            Promise.all([
+                this.loadClients(),
+                this.loadUnconditionalAdminClients(),
+            ]).then(() => {
                 this.isLoading = false;
             });
         },
@@ -100,6 +111,21 @@ export default {
                 .then(items => {
                     this.items = items;
                 });
+        },
+
+        loadUnconditionalAdminClients() {
+            return this.HeptacomAdminOpenAuthRuleActionsApiService
+                .listUnconditionalAdminRules()
+                .then(rules => {
+                    this.unconditionalAdminClientIds = rules.filter(rule => !rule.acknowledged).map(rule => rule.clientId);
+                })
+                .catch(() => {
+                    this.unconditionalAdminClientIds = [];
+                });
+        },
+
+        hasUnconditionalAdminRule(client) {
+            return this.unconditionalAdminClientIds.includes(client.id);
         },
 
         getLoginColor(client) {
