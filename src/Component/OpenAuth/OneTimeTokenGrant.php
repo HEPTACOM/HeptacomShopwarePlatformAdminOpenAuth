@@ -59,7 +59,13 @@ final class OneTimeTokenGrant extends PasswordGrant
 
         $loginState = $this->login->pop($otp, Context::createDefaultContext());
 
-        if (!$loginState instanceof LoginEntity || $loginState->type !== 'login' || $loginState->userId === null) {
+        if (
+            !$loginState instanceof LoginEntity
+            || !\in_array($loginState->type, ['login', 'confirm'], true)
+            || $loginState->completedAt === null
+            || $loginState->userId === null
+            || ($loginState->expectedUserId !== null && $loginState->expectedUserId !== $loginState->userId)
+        ) {
             throw OAuthServerException::invalidRequest('one_time_token', 'Expired');
         }
 
@@ -69,6 +75,12 @@ final class OneTimeTokenGrant extends PasswordGrant
 
         if (!$this->loginBrowserBinding->verify($loginState->browserBindingHash, $bindingSecret)) {
             throw new OAuthServerException('The login was started in a different browser', self::ERROR_CODE_DIFFERENT_BROWSER, 'invalid_request', 400, 'Restart the login in this browser');
+        }
+
+        $scopes = \explode(self::SCOPE_DELIMITER_STRING, (string) $this->getRequestParameter('scope', $request, ''));
+
+        if ($loginState->type !== 'confirm' && \in_array('user-verified', $scopes, true)) {
+            throw OAuthServerException::invalidScope('user-verified');
         }
 
         return new User($loginState->userId);

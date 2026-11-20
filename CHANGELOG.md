@@ -12,6 +12,7 @@
 * Added a confirmation when saving a rule that makes every user an administrator.
 * Added a warning log entry on login whenever such a rule grants administrator rights.
 * Added the rule setting `unconditionalAdminAcknowledged` to the action configuration of role assignment rules. A migration sets it to `false` for all rules that are affected at update time. A rule that is new or changed to this shape without the setting is treated as not acknowledged.
+* Added recording of timings in password confirm dialog for potential debug sessions
 
 **Changed**
 

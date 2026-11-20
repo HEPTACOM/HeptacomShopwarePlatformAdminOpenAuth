@@ -13,6 +13,7 @@ use Shopware\Core\Framework\Context;
 use Shopware\Core\Framework\DataAbstractionLayer\EntityRepository;
 use Shopware\Core\Framework\DataAbstractionLayer\Search\Criteria;
 use Shopware\Core\Framework\DataAbstractionLayer\Search\Filter\EqualsFilter;
+use Shopware\Core\Framework\DataAbstractionLayer\Search\Filter\MultiFilter;
 use Shopware\Core\Framework\DataAbstractionLayer\Search\Filter\NotFilter;
 use Shopware\Core\Framework\DataAbstractionLayer\Search\Filter\RangeFilter;
 
@@ -34,6 +35,10 @@ final readonly class Login implements LoginInterface
         $criteria->addFilter(new RangeFilter('expiresAt', [
             RangeFilter::GTE => (new \DateTime())->format(Defaults::STORAGE_DATE_TIME_FORMAT),
         ]));
+        $criteria->addFilter(new MultiFilter(MultiFilter::CONNECTION_OR, [
+            new EqualsFilter('expectedUserId', null),
+            new EqualsFilter('expectedUserId', $userId),
+        ]));
         $ids = $this->loginsRepository->searchIds($criteria, $context);
         $update = [];
 
@@ -41,6 +46,7 @@ final readonly class Login implements LoginInterface
             $update[] = [
                 'id' => $id,
                 'userId' => $userId,
+                'completedAt' => (new \DateTime())->format(Defaults::STORAGE_DATE_TIME_FORMAT),
             ];
         }
 
@@ -117,6 +123,6 @@ final readonly class Login implements LoginInterface
         $logins = $this->loginsRepository->search($criteria, $context)->getEntities();
         $first = $logins->first();
 
-        return $first === null ? null : $first->userId;
+        return $first === null ? null : ($first->expectedUserId ?? $first->userId);
     }
 }

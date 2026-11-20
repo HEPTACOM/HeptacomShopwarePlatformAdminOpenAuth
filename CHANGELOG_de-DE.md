@@ -12,6 +12,7 @@
 * Warnhinweis in Provider-Liste und Provider-Bearbeitung der Administration für Regeln, die jeden Benutzer zum Administrator machen
 * Bei jedem Login, bei dem eine solche Regel Administratorrechte vergibt, wird ein Warnhinweis protokolliert.
 * Neue Einstellung `unconditionalAdminAcknowledged` in der Aktionskonfiguration von Rollenzuweisungsregeln
+* Mitschnitt des zeitlichen Ablaufs des Passwortbestätigungsablaufs für mögliche Fehleranalyse hinzugefügt
 
 **Geändert**
 
