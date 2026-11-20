@@ -41,6 +41,7 @@
 
 **Fixed**
 
+* Changed rule conditions on attributes with multiple values (SAML2 role, e-mail addresses, Microsoft Entra ID groups): `!=` now matches when none of the values is in the list, `=` matches when at least one value is in the list
 * Fixed login with an identity provider response lacking a user identifier or a valid e-mail address to ensure Shopware will receive an e-mail address
 * Changed SAML2 provider setting `requestedAuthnContext` for complex IdPs
 * Changed redirects for all flows to work with the new hosts setting and the existing unified redirect domain

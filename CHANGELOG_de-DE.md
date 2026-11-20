@@ -41,6 +41,7 @@
 
 **Behoben**
 
+* Regelbedingungen auf Attributen mit mehreren Werten (SAML2-Rolle, E-Mail-Adressen, Microsoft-Entra-ID-Gruppen) geändert: `!=` trifft nun zu, wenn keiner der Werte in der Liste ist, `=` trifft zu, wenn mindestens ein Wert in der Liste ist
 * Login mit einer Identity-Provider-Antwort ohne Benutzerkennung oder gültige E-Mail-Adresse behoben damit Shopware eine E-Mail-Adresse im E-Mail-Feld zugesichert wird
 * SAML2-Provider-Einstellung `requestedAuthnContext` für komplexe IdPs angepasst
 * Weiterleitung für alle Flows auf die neue Hostseinstellung und bestehende einheitliche Redirect Domain angepasst
