@@ -14,7 +14,10 @@ use Heptacom\AdminOpenAuth\Contract\UserEmailInterface;
 use Heptacom\AdminOpenAuth\Contract\UserKeyInterface;
 use Heptacom\AdminOpenAuth\Contract\UserResolverInterface;
 use Heptacom\AdminOpenAuth\Contract\UserTokenInterface;
+use Heptacom\AdminOpenAuth\Database\LoginDefinition;
+use Heptacom\AdminOpenAuth\Database\UserKeyDefinition;
 use Heptacom\AdminOpenAuth\Exception\InvalidUserIdentityException;
+use Heptacom\AdminOpenAuth\Exception\UserEmailLinkNotAllowedException;
 use Heptacom\AdminOpenAuth\Exception\UserMismatchException;
 use Psr\Log\LoggerInterface;
 use Shopware\Core\Defaults;
@@ -22,8 +25,8 @@ use Shopware\Core\Framework\Api\Acl\Role\AclUserRoleDefinition;
 use Shopware\Core\Framework\Context;
 use Shopware\Core\Framework\DataAbstractionLayer\EntityRepository;
 use Shopware\Core\Framework\DataAbstractionLayer\Search\Criteria;
-use Shopware\Core\Framework\DataAbstractionLayer\Search\Filter\EqualsAnyFilter;
 use Shopware\Core\Framework\DataAbstractionLayer\Search\Filter\EqualsFilter;
+use Shopware\Core\Framework\DataAbstractionLayer\Search\Filter\MultiFilter;
 use Shopware\Core\Framework\DataAbstractionLayer\Search\Filter\PrefixFilter;
 use Shopware\Core\Framework\Util\Random;
 use Shopware\Core\Framework\Uuid\Uuid;
@@ -57,23 +60,35 @@ final readonly class UserResolver implements UserResolverInterface
     {
         $this->assertValidIdentity($user);
 
-        $userId = $this->login->getUser($state, $context);
-        $mappedUserId = $this->findUserId($user, $clientId, $context);
+        $stateUserId = $this->login->getUser($state, $context);
+        $mappedUserId = $this->findUserIdByKey($user, $clientId, $context);
         $isNew = false;
+        $isNewLink = false;
 
-        if ($userId !== null && $userId !== $mappedUserId) {
-            throw new UserMismatchException();
+        if ($stateUserId !== null) {
+            if ($mappedUserId !== null && $mappedUserId !== $stateUserId) {
+                throw new UserMismatchException();
+            }
+
+            if ($mappedUserId === null && !$this->isConnectState($state)) {
+                throw new UserMismatchException();
+            }
+
+            $isNewLink = $mappedUserId === null;
+            $mappedUserId = $stateUserId;
+        }
+
+        if ($mappedUserId === null) {
+            $mappedUserId = $this->findUserIdByEmail($user);
+            $isNewLink = $mappedUserId !== null;
         }
 
         if ($mappedUserId === null) {
             $isNew = true;
-            $password = Random::getAlphanumericString(254);
-            $this->userProvisioner->provision($user->primaryEmail, $password, ['email' => $user->primaryEmail, 'admin' => 0]);
-
-            $mappedUserId = $this->findUserId($user, $clientId, $context);
+            $mappedUserId = $this->provisionUser($user, $context);
         }
 
-        $this->postUpdates($user, $mappedUserId, $state, $isNew, $clientId, $context);
+        $this->postUpdates($user, $mappedUserId, $state, $isNew, $isNewLink, $clientId, $context);
         $user->addArrayExtension('shopwareUser', ['id' => $mappedUserId]);
     }
 
@@ -98,6 +113,7 @@ final readonly class UserResolver implements UserResolverInterface
         string $userId,
         string $state,
         bool $isNew,
+        bool $isNewLink,
         string $clientId,
         Context $context
     ): void {
@@ -110,39 +126,122 @@ final readonly class UserResolver implements UserResolverInterface
         }
 
         $this->userKey->add($userId, $user->primaryKey, $clientId, $context);
-        $this->userEmail->add($userId, $user->primaryEmail, $clientId, $context);
 
-        foreach ($user->emails as $email) {
-            $this->userEmail->add($userId, $email, $clientId, $context);
+        if ($user->emailVerified === true) {
+            foreach (\array_unique([$user->primaryEmail, ...$user->emails]) as $email) {
+                if ($email !== '') {
+                    $this->userEmail->add($userId, $email, $clientId, $context);
+                }
+            }
         }
 
         $this->login->setCredentials($state, $userId, $context);
 
         $userChangeSet = $this->getUserInfoChangeSet($user, $userId, $isNew, $clientId, $context);
 
+        if ($isNewLink) {
+            unset($userChangeSet['admin'], $userChangeSet['aclRoles']);
+        }
+
+        if (!$isNew && isset($userChangeSet['email']) && $this->isEmailUsedByOtherUser($userChangeSet['email'], $userId)) {
+            unset($userChangeSet['email']);
+        }
+
         $this->updateUser($userId, $userChangeSet, $isNew);
     }
 
-    protected function findUserId(User $user, string $clientId, Context $context): ?string
+    protected function findUserIdByKey(User $user, string $clientId, Context $context): ?string
     {
-        $emails = $user->emails;
-        $emails[] = $user->primaryEmail;
-        $userEmails = $this->userEmail->searchUser($emails, $context);
+        return $this->userKey->searchUser($user->primaryKey, $clientId, $context)->first()?->getId();
+    }
 
-        if ($userEmails->count() > 0) {
-            return $userEmails->first()->getId();
+    /**
+     * @throws UserEmailLinkNotAllowedException if a user with this address exists but must not be linked
+     */
+    protected function findUserIdByEmail(User $user): ?string
+    {
+        if ($user->primaryEmail === '') {
+            return null;
         }
 
-        $userKeys = $this->userKey->searchUser($user->primaryKey, $clientId, $context);
+        $userId = $this->findUnlinkedLocalUserId($user->primaryEmail);
 
-        if ($userKeys->count() > 0) {
-            return $userKeys->first()->getId();
+        if ($userId === null) {
+            return null;
         }
+
+        if ($user->emailVerified !== true || $this->isAdmin($userId)) {
+            throw new UserEmailLinkNotAllowedException();
+        }
+
+        return $userId;
+    }
+
+    protected function provisionUser(User $user, Context $context): string
+    {
+        $criteria = new Criteria();
+        $criteria->addFilter(new MultiFilter(MultiFilter::CONNECTION_OR, [
+            new EqualsFilter('username', $user->primaryEmail),
+            new EqualsFilter('email', $user->primaryEmail),
+        ]));
+
+        if ($this->userRepository->searchIds($criteria, $context)->firstId() !== null) {
+            throw new UserEmailLinkNotAllowedException();
+        }
+
+        $password = Random::getAlphanumericString(254);
+        $this->userProvisioner->provision($user->primaryEmail, $password, ['email' => $user->primaryEmail, 'admin' => 0]);
 
         $criteria = new Criteria();
-        $criteria->addFilter(new EqualsAnyFilter('email', $emails));
+        $criteria->addFilter(new EqualsFilter('username', $user->primaryEmail));
+        $userId = $this->userRepository->searchIds($criteria, $context)->firstId();
 
-        return $this->userRepository->searchIds($criteria, $context)->firstId();
+        if ($userId === null) {
+            throw new \RuntimeException('Provisioned user could not be found');
+        }
+
+        return $userId;
+    }
+
+    protected function findUnlinkedLocalUserId(string $email): ?string
+    {
+        $userId = $this->connection->fetchOne(
+            'SELECT LOWER(HEX(`user`.`id`)) FROM `' . UserDefinition::ENTITY_NAME . '` `user`
+            WHERE `user`.`email` = :email
+                AND NOT EXISTS (SELECT 1 FROM `' . UserKeyDefinition::ENTITY_NAME . '` `user_key` WHERE `user_key`.`user_id` = `user`.`id`)
+            LIMIT 1',
+            ['email' => $email]
+        );
+
+        return \is_string($userId) ? $userId : null;
+    }
+
+    protected function isConnectState(string $state): bool
+    {
+        if (!Uuid::isValid($state)) {
+            return false;
+        }
+
+        return $this->connection->fetchOne(
+            'SELECT `type` FROM `' . LoginDefinition::ENTITY_NAME . '` WHERE `state` = :state',
+            ['state' => Uuid::fromHexToBytes($state)]
+        ) === 'connect';
+    }
+
+    protected function isEmailUsedByOtherUser(string $email, string $userId): bool
+    {
+        return $this->connection->fetchOne(
+            'SELECT 1 FROM `' . UserDefinition::ENTITY_NAME . '` WHERE `email` = :email AND `id` <> :id',
+            ['email' => $email, 'id' => Uuid::fromHexToBytes($userId)]
+        ) !== false;
+    }
+
+    protected function isAdmin(string $userId): bool
+    {
+        return (bool) $this->connection->fetchOne(
+            'SELECT `admin` FROM `' . UserDefinition::ENTITY_NAME . '` WHERE `id` = :id',
+            ['id' => Uuid::fromHexToBytes($userId)]
+        );
     }
 
     protected function findLocaleId(string $localeCode, Context $context): ?string
@@ -187,7 +286,10 @@ final readonly class UserResolver implements UserResolverInterface
             $userChangeSet['last_name'] = $user->lastName;
         }
 
-        $userChangeSet['email'] = $user->primaryEmail;
+        if ($isNew || $user->emailVerified === true) {
+            $userChangeSet['email'] = $user->primaryEmail;
+        }
+
         $userChangeSet['time_zone'] = $user->timezone;
         $userChangeSet['locale_id'] = $this->findLocaleId($user->locale ?? '', $context);
 

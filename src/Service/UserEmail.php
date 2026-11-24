@@ -32,7 +32,8 @@ final readonly class UserEmail implements UserEmailInterface
         $criteria = new Criteria();
         $criteria->addFilter(
             new EqualsFilter('email', $email),
-            new EqualsFilter('userId', $userId)
+            new EqualsFilter('userId', $userId),
+            new EqualsFilter('clientId', $clientId)
         );
         $exists = $this->userEmailsRepository->searchIds($criteria, $context);
 
@@ -51,11 +52,14 @@ final readonly class UserEmail implements UserEmailInterface
         return $id;
     }
 
-    public function searchUser(array $emails, Context $context): UserCollection
+    public function searchUser(array $emails, string $clientId, Context $context): UserCollection
     {
         $criteria = new Criteria();
         $criteria->addAggregation(new EntityAggregation('users', 'userId', UserDefinition::ENTITY_NAME));
-        $criteria->addFilter(new EqualsAnyFilter('email', $emails));
+        $criteria->addFilter(
+            new EqualsAnyFilter('email', $emails),
+            new EqualsFilter('clientId', $clientId)
+        );
         /** @var EntityResult $userEmails */
         $userEmails = $this->userEmailsRepository->aggregate($criteria, $context)->get('users');
 

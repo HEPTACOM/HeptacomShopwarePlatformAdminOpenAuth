@@ -25,6 +25,10 @@ class EmailRule extends RuleContract
     {
         $user = $scope->getUser();
 
+        if ($user->emailVerified !== true) {
+            return false;
+        }
+
         return MultiValueComparison::stringArray(
             \array_filter([
                 $user->primaryEmail,

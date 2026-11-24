@@ -69,6 +69,7 @@ final class OpenIdConnectClient extends ClientContract implements RequestHostRes
         $result->displayName = $name;
         $result->primaryEmail = $user->getEmail() ?? '';
         $result->emails = \array_filter([$user->getEmail()]);
+        $result->emailVerified = $this->getEmailVerified($user->getEmailVerified(), $user->getEmail(), $token->getIdTokenPayload());
         $result->timezone = $user->getZoneinfo();
 
         if ($user->getLocale() !== null) {
@@ -116,5 +117,20 @@ final class OpenIdConnectClient extends ClientContract implements RequestHostRes
     public function getInnerClient(): OpenIdConnectService
     {
         return $this->openIdConnectService;
+    }
+
+    private function getEmailVerified(?bool $userInfoVerified, ?string $email, ?array $idTokenPayload): ?bool
+    {
+        if ($userInfoVerified !== null) {
+            return $userInfoVerified;
+        }
+
+        $idTokenVerified = $idTokenPayload['email_verified'] ?? null;
+
+        if (!\is_bool($idTokenVerified) || ($idTokenPayload['email'] ?? null) !== $email) {
+            return null;
+        }
+
+        return $idTokenVerified;
     }
 }

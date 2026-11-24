@@ -15,6 +15,12 @@ final class User extends Struct
      */
     public array $emails = [];
 
+    /**
+     * true only if the e-mail addresses are confirmed by the identity provider or trusted by the client configuration.
+     * null if the identity provider does not tell.
+     */
+    public ?bool $emailVerified = null;
+
     public string $firstName = '';
 
     public string $lastName = '';

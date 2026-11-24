@@ -25,6 +25,8 @@ final class ClientEntity extends Entity
 
     public ?bool $keepUserUpdated = null;
 
+    public ?bool $trustIdpEmails = null;
+
     public ?array $config = null;
 
     public ?array $secrets = null;

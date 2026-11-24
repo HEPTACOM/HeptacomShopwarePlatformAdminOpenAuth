@@ -10,7 +10,7 @@
                 "user": "Benutzer"
             },
             "rule": {
-                "email": "E-Mail-Adresse",
+                "email": "E-Mail-Adresse (nur verifiziert)",
                 "locale": "Sprache",
                 "primaryKey": "Primärschlüssel",
                 "timeZone": "Zeitzone"

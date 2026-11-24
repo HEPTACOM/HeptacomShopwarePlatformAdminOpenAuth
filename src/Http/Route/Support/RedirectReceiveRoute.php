@@ -47,6 +47,11 @@ class RedirectReceiveRoute
 
         $oauthClient = $this->clientFactory->create($client->provider, $client->getConfigWithSecrets());
         $user = $oauthClient->getUser($state, $code, $behaviour);
+
+        if ($user->emailVerified === null && $client->trustIdpEmails === true) {
+            $user->emailVerified = true;
+        }
+
         $user->addArrayExtension('requestState', [
             'requestState' => $state,
         ]);
