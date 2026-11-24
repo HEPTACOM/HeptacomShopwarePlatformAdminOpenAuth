@@ -42,7 +42,9 @@
                     "metadataUri": "Metadaten-URL",
                     "name": "Name",
                     "redirectUri": "Rücksende-URL",
-                    "storeUserToken": "Benutzerberechtigungsschlüssel speichern"
+                    "storeUserToken": "Benutzerberechtigungsschlüssel speichern",
+                    "trustIdpEmails": "Unbestätigten E-Mail-Adressen vertrauen",
+                    "trustIdpEmailsHelpText": "Gilt für Identitätsanbieter, die eine E-Mail-Adresse nicht als verifiziert bestätigen können (z. B. SAML, Jira, Microsoft Entra ID). Ist dies aktiv, werden deren E-Mail-Adressen für E-Mail-Regelbedingungen und zur Verknüpfung eines bestehenden Benutzers bei der ersten Anmeldung über diesen Anbieter verwendet. Aktivieren Sie dies nur, wenn Benutzer ihre E-Mail-Adresse beim Identitätsanbieter nicht ändern können. Ausdrücklich als nicht verifiziert gekennzeichneten Adressen wird nie vertraut. Administratoren und bereits mit einem anderen Anbieter verknüpfte Benutzer werden nie automatisch verknüpft, sondern müssen den Anbieter in ihrem Profil verbinden."
                 },
                 "modals": {
                     "delete": {

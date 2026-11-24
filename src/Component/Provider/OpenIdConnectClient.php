@@ -69,6 +69,7 @@ final class OpenIdConnectClient extends ClientContract implements RequestHostRes
         $result->displayName = $name;
         $result->primaryEmail = $user->getEmail() ?? '';
         $result->emails = \array_filter([$user->getEmail()]);
+        $result->emailVerified = $user->getEmailVerified();
         $result->timezone = $user->getZoneinfo();
 
         if ($user->getLocale() !== null) {

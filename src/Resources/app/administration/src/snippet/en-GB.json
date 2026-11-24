@@ -10,7 +10,7 @@
                 "user": "User"
             },
             "rule": {
-                "email": "Email address",
+                "email": "Email address (verified only)",
                 "locale": "Locale",
                 "primaryKey": "Primary key",
                 "timeZone": "Time zone"

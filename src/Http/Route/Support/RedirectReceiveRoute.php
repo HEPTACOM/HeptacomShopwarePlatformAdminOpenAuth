@@ -38,6 +38,7 @@ class RedirectReceiveRoute
         array $configuration,
         RedirectBehaviour $behaviour,
         ClientRuleCollection $rules,
+        bool $trustIdpEmails = false,
     ): User {
         \parse_str($request->getUri()->getQuery(), $getParams);
 
@@ -57,6 +58,11 @@ class RedirectReceiveRoute
 
         $client = $this->clientFactory->create($providerKey, $configuration);
         $user = $client->getUser($state, $code, $behaviour);
+
+        if ($user->emailVerified === null && $trustIdpEmails) {
+            $user->emailVerified = true;
+        }
+
         $user->addArrayExtension('requestState', [
             'requestState' => $state,
         ]);

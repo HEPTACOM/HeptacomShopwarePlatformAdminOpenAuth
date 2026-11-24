@@ -42,6 +42,7 @@ final class ClientDefinition extends EntityDefinition
         return [
             'active' => false,
             'keepUserUpdated' => true,
+            'trustIdpEmails' => false,
         ];
     }
 
@@ -56,6 +57,7 @@ final class ClientDefinition extends EntityDefinition
             (new BoolField('connect', 'connect'))->addFlags(new Required()),
             (new BoolField('store_user_token', 'storeUserToken'))->addFlags(new Required()),
             (new BoolField('keep_user_updated', 'keepUserUpdated'))->addFlags(new Required()),
+            (new BoolField('trust_idp_emails', 'trustIdpEmails'))->addFlags(new Required()),
             (new JsonField('config', 'config', [], []))->addFlags(new Required()),
             (new JsonField('secrets', 'secrets', [], []))->removeFlag(ApiAware::class),
             new CreatedAtField(),

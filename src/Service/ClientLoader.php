@@ -70,6 +70,7 @@ final class ClientLoader implements ClientLoaderInterface
             'active' => false,
             'config' => $config,
             'keepUserUpdated' => true,
+            'trustIdpEmails' => false,
         ]], $context);
 
         return $id;

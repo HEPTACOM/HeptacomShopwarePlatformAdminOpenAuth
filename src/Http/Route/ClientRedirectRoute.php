@@ -69,7 +69,8 @@ final class ClientRedirectRoute extends AbstractController
                 $client->provider,
                 $client->getConfigWithSecrets(),
                 $this->redirectBehaviourFactory->createRedirectBehaviour($clientId, $context),
-                $client->rules
+                $client->rules,
+                $client->trustIdpEmails === true
             );
         $requestStateExtension = $user->getExtensionOfType('requestState', ArrayStruct::class);
         $requestState = (string) ($requestStateExtension?->offsetGet('requestState') ?? '');

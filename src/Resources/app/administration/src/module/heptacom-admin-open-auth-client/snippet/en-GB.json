@@ -42,7 +42,9 @@
                     "metadataUri": "Metadata URL",
                     "name": "Name",
                     "redirectUri": "Redirect URL",
-                    "storeUserToken": "Store user access keys"
+                    "storeUserToken": "Store user access keys",
+                    "trustIdpEmails": "Trust unconfirmed email addresses",
+                    "trustIdpEmailsHelpText": "Applies to identity providers, that cannot confirm an email address as verified (e.g. SAML, Jira, Microsoft Entra ID). If enabled, their email addresses are used for email rule conditions and to link an existing user on the first login via this provider. Enable this only if users cannot change their email address at the identity provider. Addresses explicitly marked as not verified are never trusted. Administrators and users already linked to another provider are never linked automatically, they have to connect the provider in their profile."
                 },
                 "modals": {
                     "delete": {
