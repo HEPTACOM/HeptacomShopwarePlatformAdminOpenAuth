@@ -17,6 +17,9 @@
 * Tabelle `heptacom_admin_open_auth_sso_refresh_token` hinzugefügt, um den SSO-Anmeldezeitpunkt von Refresh-Tokens zu speichern
 * Plugin-Einstellung `maxSsoSessionLifetime` (Standard: 12 Stunden) hinzugefügt um das Erzwingen einer täglichen Neuanmeldung zu ermöglichen
 * Einstellung "Zusätzliche Administrations-Hosts" (`additionalAllowedHosts`) hinzugefügt, um weitere Hostnamen aufzuführen, unter denen die Administration erreichbar ist
+* Provider-Einstellung `trustIdpEmails` („Unbestätigten E-Mail-Adressen vertrauen“) hinzugefügt, um die Kompatibilität mit Identity Providern feiner einzustellen, die nicht angeben, ob eine E-Mail-Adresse verifiziert ist (z. B. SAML2, Jira, Microsoft Entra ID). Sie ist für bestehende Provider aktiviert und für neue deaktiviert
+* `User::$emailVerified` hinzugefügt, das der OpenID Connect Client aus dem Claim `email_verified` befüllt
+* Fehlercode `HEPTACOM_ADMIN_OPEN_AUTH__USER_EMAIL_LINK_NOT_ALLOWED` hinzugefügt, wenn ein Login auf einen bestehenden Benutzer trifft, der den Provider zuerst im Benutzerprofil verbinden muss
 
 **Geändert**
 
@@ -34,6 +37,12 @@
 * Profileinsicht angepasst an den Shopwarestandard bezüglich verknüpfte Loginanbieter und Loginstatus
 * Import von Benutzerbildern kompatibel gemacht mit `RequestHostRestrictionContract`
 * OpenID-Connect-Logs übergeben nun die Exception als Log-Kontext statt ihres Stacktraces, damit Monitoring-Integrationen sie auswerten können
+* Benutzerzuordnung beim Login bevorzugt nun die bestehende Verknüpfung der Identität mit dem Provider. Die E-Mail-Adresse wird nur bei der ersten Anmeldung einer Identität verwendet und nur, wenn sie verifiziert ist oder ihr über die Provider-Einstellung vertraut wird
+* Administratoren und Benutzer, die bereits mit einer Identität verknüpft sind, werden nur noch über das Verbinden des Providers im Benutzerprofil verknüpft
+* Beim Login, der einen bestehenden Benutzer mit einem Provider verknüpft, bleiben Administrator-Kennzeichen und Rollen des Benutzers erhalten
+* Die Regelbedingung E-Mail-Adresse trifft nur noch auf verifizierte oder vertraute E-Mail-Adressen zu
+* Der SAML2-Client verwendet nur noch den ersten Wert des E-Mail-Attributs
+* `UserEmailInterface::searchUser` erwartet nun die Client-ID
 
 **Entfernt**
 
@@ -46,6 +55,7 @@
 * SAML2-Provider-Einstellung `requestedAuthnContext` für komplexe IdPs angepasst
 * Weiterleitung für alle Flows auf die neue Hostseinstellung und bestehende einheitliche Redirect Domain angepasst
 * Nutzung von Entity-ID und ACS-URL für JumpCloud- und SAML2-Flows auf die neue Hostseinstellung und bestehende einheitliche Redirect Domain angepasst
+* Verbinden eines Providers im Benutzerprofil bei abweichenden E-Mail-Adressen behoben
 
 # 9.2.0
 

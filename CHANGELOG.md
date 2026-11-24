@@ -17,6 +17,9 @@
 * Added table `heptacom_admin_open_auth_sso_refresh_token` to remember the SSO login time of refresh tokens
 * Added plugin setting `maxSsoSessionLifetime` (default: 12 hours) to allow for the force of a daily re-login
 * Added setting "Additional administration hosts" (`additionalAllowedHosts`) to list further host names under which the administration may be reached
+* Added provider setting `trustIdpEmails` ("Trust unconfirmed email addresses") to fine-tune the compatibility with identity providers, that do not tell whether an email address is verified (e.g. SAML2, Jira, Microsoft Entra ID). It is enabled for existing providers and disabled for new ones
+* Added `User::$emailVerified`, which the OpenID Connect client fills from the `email_verified` claim
+* Added error code `HEPTACOM_ADMIN_OPEN_AUTH__USER_EMAIL_LINK_NOT_ALLOWED`, when a login matches an existing user, that has to connect the provider in the user profile first
 
 **Changed**
 
@@ -34,6 +37,12 @@
 * Changed integration of user profile to match Shopware decision on linked clients
 * Changed the import of user pictures to be compatible with `RequestHostRestrictionContract`
 * Changed OpenID Connect logs to pass the exception as log context instead of its stack trace, so monitoring integrations can pick it up
+* Changed the user matching on login to prefer the existing link of the identity to the provider. The email address is only used on the first login of an identity and only when it is verified or trusted by the provider setting
+* Changed the user matching to link administrators and users, that are already linked to an identity, only by connecting the provider in their user profile
+* Changed the login, that links an existing user to a provider, to keep the administrator flag and roles of the user
+* Changed the email rule condition to match verified or trusted email addresses only
+* Changed the SAML2 client to use the first value of the email attribute only
+* Changed `UserEmailInterface::searchUser` to require the client id
 
 **Removed**
 
@@ -46,6 +55,7 @@
 * Changed SAML2 provider setting `requestedAuthnContext` for complex IdPs
 * Changed redirects for all flows to work with the new hosts setting and the existing unified redirect domain
 * Changed usage of Entity-ID and ACS-URL for JumpCloud and SAML2 flows to work with the new hosts setting and the existing unified redirect domain
+* Fixed connecting a provider in the user profile, when the email addresses differ
 
 # 9.2.0
 

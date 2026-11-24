@@ -136,6 +136,14 @@
                             v-model="item.keepUserUpdated"
                         ></mt-switch>
                         {% endblock %}
+                        {% block heptacom_admin_open_auth_client_edit_page_content_base_settings_inner_trust_idp_emails %}
+                        <mt-switch
+                            :disabled="!item.active"
+                            :label="$t('heptacom-admin-open-auth-client.pages.edit.fields.trustIdpEmails')"
+                            :helpText="$t('heptacom-admin-open-auth-client.pages.edit.fields.trustIdpEmailsHelpText')"
+                            v-model="item.trustIdpEmails"
+                        ></mt-switch>
+                        {% endblock %}
                         {% block heptacom_admin_open_auth_client_edit_page_content_base_settings_inner_redirect_uri %}
                         <mt-text-field
                             v-if="redirectUri"

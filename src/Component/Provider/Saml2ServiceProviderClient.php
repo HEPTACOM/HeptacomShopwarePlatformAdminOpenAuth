@@ -69,7 +69,7 @@ final class Saml2ServiceProviderClient extends ClientContract implements Metadat
 
                 case 'email':
                     $user->primaryEmail = $propertyValue;
-                    $user->emails = $propertyValues;
+                    $user->emails = [$propertyValue];
 
                     break;
 
