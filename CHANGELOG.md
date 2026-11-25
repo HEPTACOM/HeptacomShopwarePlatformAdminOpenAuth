@@ -3,6 +3,7 @@
 **Changed**
 
 * Raised the dependency constraint `onelogin/php-saml: ^4.5.0` to bump minimum version
+* Raised the minimum version of dependency `mtdowling/jmespath.php: ^2.9.4` to bump minimum version
 
 **Removed**
 

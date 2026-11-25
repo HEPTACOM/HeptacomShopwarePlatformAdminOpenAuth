@@ -3,6 +3,7 @@
 **Geändert**
 
 * Abhängigkeit `onelogin/php-saml: ^4.5.0` angehoben auf aktuellere Version
+* Abhängigkeit `mtdowling/jmespath.php: ^2.9.4` angehoben auf aktuellere Version
 
 **Entfernt**
 
