@@ -13,6 +13,7 @@
 * Changed SAML2 assertion to only accept the `SAMLResponse` and `RelayState` from the POST body instead of the query string
 * Changed Microsoft Entra OIDC to limit its own requests to `graph.microsoft.com`
 * Changed Jira OAuth to limit its own requests to `api.atlassian.com` and `auth.atlassian.com`
+* Limited `@odata.nextLink` pagination of the OData request rules to 10 pages
 
 **Removed**
 

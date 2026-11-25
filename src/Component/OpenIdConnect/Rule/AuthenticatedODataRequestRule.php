@@ -12,9 +12,12 @@ class AuthenticatedODataRequestRule extends AuthenticatedRequestRule
 {
     public const RULE_NAME = 'heptacomAdminOpenAuthAuthenticatedODataRequest';
 
+    private const MAX_PAGES = 10;
+
     protected function executeAuthenticatedRequest(ClientInterface $client, User $user, OAuthRuleScope $scope): bool
     {
         $originalRequestUrl = $this->requestUrl;
+        $page = 1;
 
         do {
             $nextUrl = null;
@@ -29,7 +32,20 @@ class AuthenticatedODataRequestRule extends AuthenticatedRequestRule
                     $this->requestUrl = $nextUrl;
                 }
             }
-        } while (!$validationResult && $nextUrl !== null);
+        } while (!$validationResult && $nextUrl !== null && ++$page <= self::MAX_PAGES);
+
+        if ($page > self::MAX_PAGES) {
+            $scope->getLogger()->warning(
+                'Stopped following OData pagination after reaching the page limit',
+                [
+                    'log_code' => 1795628948,
+                    'request_url' => $originalRequestUrl,
+                    'next_url' => $nextUrl,
+                    'max_pages' => self::MAX_PAGES,
+                    'user' => $user->primaryKey,
+                ]
+            );
+        }
 
         $this->requestUrl = $originalRequestUrl;
 

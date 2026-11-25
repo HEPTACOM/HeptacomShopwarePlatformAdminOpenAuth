@@ -13,6 +13,7 @@
 * SAML2 Anfragen akzeptieren die Parameter `SAMLResponse` und `RelayState` nur vom Request Body statt der Queryparametern
 * Microsoft Entra OIDC geändert um eigene Anfragen auf `graph.microsoft.com` zu beschränken
 * Jira OAuth geändert um eigene Anfragen auf `api.atlassian.com` und `auth.atlassian.com` zu beschränken
+* Die `@odata.nextLink`-Paginierung der OData-Request-Regeln ist auf 10 Seiten begrenzt
 
 **Entfernt**
 
