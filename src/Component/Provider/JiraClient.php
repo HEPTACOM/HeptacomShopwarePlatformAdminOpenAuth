@@ -6,6 +6,7 @@ namespace Heptacom\AdminOpenAuth\Component\Provider;
 
 use Heptacom\AdminOpenAuth\Component\OpenAuth\Atlassian;
 use Heptacom\AdminOpenAuth\Contract\Client\ClientContract;
+use Heptacom\AdminOpenAuth\Contract\Client\RequestHostRestrictionContract;
 use Heptacom\AdminOpenAuth\Contract\RedirectBehaviour;
 use Heptacom\AdminOpenAuth\Contract\TokenPair;
 use Heptacom\AdminOpenAuth\Contract\User;
@@ -13,7 +14,7 @@ use Heptacom\AdminOpenAuth\Service\TokenPairFactoryContract;
 use Mrjoops\OAuth2\Client\Provider\JiraResourceOwner;
 use Psr\Http\Message\RequestInterface;
 
-final class JiraClient extends ClientContract
+final class JiraClient extends ClientContract implements RequestHostRestrictionContract
 {
     public function __construct(
         private readonly TokenPairFactoryContract $tokenPairFactory,
@@ -78,6 +79,11 @@ final class JiraClient extends ClientContract
         }
 
         return $result;
+    }
+
+    public function getAllowedRequestHosts(): array
+    {
+        return ['api.atlassian.com', 'auth.atlassian.com'];
     }
 
     public function getInnerClient(): Atlassian

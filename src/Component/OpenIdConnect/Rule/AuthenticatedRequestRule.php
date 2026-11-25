@@ -9,10 +9,14 @@ use GuzzleHttp\Psr7\Request;
 use GuzzleHttp\Psr7\Uri;
 use Heptacom\AdminOpenAuth\Component\OpenIdConnect\OpenIdConnectRequestHelper;
 use Heptacom\AdminOpenAuth\Component\Provider\OpenIdConnectClient;
+use Heptacom\AdminOpenAuth\Contract\Client\ClientContract;
+use Heptacom\AdminOpenAuth\Contract\Client\RequestHostRestrictionContract;
 use Heptacom\AdminOpenAuth\Contract\OAuthRuleScope;
 use Heptacom\AdminOpenAuth\Contract\RuleContract;
 use Heptacom\AdminOpenAuth\Contract\User;
+use Heptacom\AdminOpenAuth\Exception\RequestHostNotAllowedException;
 use Psr\Http\Client\ClientInterface;
+use Psr\Http\Message\RequestInterface;
 use Psr\Log\LoggerInterface;
 use Shopware\Core\Framework\Rule\RuleConfig;
 use Shopware\Core\Framework\Rule\RuleConstraints;
@@ -100,7 +104,9 @@ class AuthenticatedRequestRule extends RuleContract
                 throw new AuthenticatedRequestException($requestUrl, 'No token found', 1702992684);
             }
 
-            $request = $client->authorizeRequest(new Request('GET', $uri), $token);
+            $request = new Request('GET', $uri);
+            $this->assertHostAllowed($client, $request);
+            $request = $client->authorizeRequest($request, $token);
             $response = $this->getHttpClient()->sendRequest($request);
 
             OpenIdConnectRequestHelper::verifyRequestSuccess($request, $response);
@@ -139,6 +145,20 @@ class AuthenticatedRequestRule extends RuleContract
             );
         } catch (\Throwable) {
             return false;
+        }
+    }
+
+    private function assertHostAllowed(ClientContract $client, RequestInterface $request): void
+    {
+        if (!$client instanceof RequestHostRestrictionContract) {
+            return;
+        }
+
+        $host = \mb_strtolower($request->getUri()->getHost());
+        $allowedHosts = \array_map('mb_strtolower', $client->getAllowedRequestHosts());
+
+        if ($host === '' || !\in_array($host, $allowedHosts, true)) {
+            throw new RequestHostNotAllowedException($host, $client::class, 1763600001);
         }
     }
 
