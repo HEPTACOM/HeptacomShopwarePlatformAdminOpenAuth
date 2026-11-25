@@ -15,6 +15,9 @@
                 "primaryKey": "Primärschlüssel",
                 "timeZone": "Zeitzone"
             }
+        },
+        "login": {
+            "differentBrowser": "Die Anmeldung wurde in einem anderen Browser gestartet. Bitte starten Sie die Anmeldung in diesem Browser erneut."
         }
     }
 }

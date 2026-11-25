@@ -5,6 +5,9 @@
 * Mitschnitt der Assertion-ID je Client bis zum Ablauf der SAML Anfrage hinzugefügt
 * Interface `\Heptacom\AdminOpenAuth\Contract\Client\RequestHostRestrictionContract` hinzugefügt um HTTP Anfragen an bestimmte Hosts einzuschränken
 * Fehlercode `1763600001` hinzugefügt, wenn ein Host außerhalb der Liste genutzt werden würde
+* Fehlercode `1795629378` hinzugefügt, wenn ein One-Time-Token in einem anderen Browser eingelöst wird als dem, der den Login gestartet hat, sowie eine Benachrichtigung in der Administration, die Anmeldung in diesem Browser neu zu starten
+* `LoginInterface::createOneTimeToken()` hinzugefügt, um einen separaten, kurzlebigen One-Time-Token für den Login nutzen zu können
+* Cookie `heptacom_admin_open_auth_binding` (`HttpOnly`, `SameSite=Lax`, `Secure` bei HTTPS) hinzugefügt
 
 **Geändert**
 
@@ -14,6 +17,7 @@
 * Microsoft Entra OIDC geändert um eigene Anfragen auf `graph.microsoft.com` zu beschränken
 * Jira OAuth geändert um eigene Anfragen auf `api.atlassian.com` und `auth.atlassian.com` zu beschränken
 * Die `@odata.nextLink`-Paginierung der OData-Request-Regeln ist auf 10 Seiten begrenzt
+* `LoginInterface::pop()` erwartet nun das neue One-Time-Token statt des States und für Login und Bestätigung integriert
 
 **Entfernt**
 
