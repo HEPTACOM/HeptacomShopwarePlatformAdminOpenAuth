@@ -1,8 +1,10 @@
 import './heptacom-admin-open-auth-user-confirm-login.scss';
 import template from './heptacom-admin-open-auth-user-confirm-login.html.twig';
 
-const { Component, Context } = Shopware;
+const { Component, Context, Mixin } = Shopware;
 const confirmStateKey = 'HeptacomAdminOpenAuthConfirmState';
+// keep in sync with \Heptacom\AdminOpenAuth\Component\OpenAuth\OneTimeTokenGrant::ERROR_CODE_DIFFERENT_BROWSER
+const differentBrowserErrorCode = '1795629378';
 
 export default {
     template,
@@ -10,6 +12,10 @@ export default {
     inject: [
         'loginService',
         'repositoryFactory',
+    ],
+
+    mixins: [
+        Mixin.getByName('notification'),
     ],
 
     props: {
@@ -176,6 +182,18 @@ export default {
                 this.loginService.setBearerAuthentication(authObject);
 
                 this.$emit('confirm', context);
+            }).catch((error) => {
+                const errors = error?.response?.data?.errors ?? [];
+
+                if (errors.some((item) => String(item?.code) === differentBrowserErrorCode)) {
+                    this.createNotificationError({
+                        message: this.$tc('heptacom-admin-open-auth.login.differentBrowser'),
+                    });
+
+                    return;
+                }
+
+                throw error;
             });
         }
     }

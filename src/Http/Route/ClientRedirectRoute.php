@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Heptacom\AdminOpenAuth\Http\Route;
 
+use Heptacom\AdminOpenAuth\Contract\LoginInterface;
 use Heptacom\AdminOpenAuth\Contract\OpenAuthenticationFlowInterface;
 use Heptacom\AdminOpenAuth\Contract\RedirectBehaviourFactoryInterface;
 use Heptacom\AdminOpenAuth\Contract\Route\Exception\RedirectReceiveInvalidStateException;
@@ -43,6 +44,7 @@ final class ClientRedirectRoute extends AbstractController
         private readonly StateResolver $stateResolver,
         private readonly EventDispatcherInterface $eventDispatcher,
         private readonly SystemConfigService $systemConfigService,
+        private readonly LoginInterface $login,
     ) {
     }
 
@@ -81,7 +83,7 @@ final class ClientRedirectRoute extends AbstractController
         $requestState = (string) ($requestStateExtension?->offsetGet('requestState') ?? '');
         $login = $this->stateResolver->getLogin($requestState, $context);
 
-        if ($login === null) {
+        if ($login === null || $login->oneTimeTokenHash !== null) {
             throw new RedirectReceiveInvalidStateException($requestState);
         }
 
@@ -94,19 +96,25 @@ final class ClientRedirectRoute extends AbstractController
             )
         );
 
+        $oneTimeToken = $this->login->createOneTimeToken($requestState, $context);
+
+        if ($oneTimeToken === null) {
+            throw new RedirectReceiveInvalidStateException($requestState);
+        }
+
         $statePayload = $login->payload ?? [];
         $targetUrl = $statePayload['redirectTo'] ?? $this->generateUrl(
             'administration.index',
             [],
             UrlGeneratorInterface::ABSOLUTE_URL
         );
-        $targetUrl = $this->enrichRedirectUrl($targetUrl, $statePayload['originUrl'] ?? null, $requestState);
+        $targetUrl = $this->enrichRedirectUrl($targetUrl, $statePayload['originUrl'] ?? null, $oneTimeToken);
 
         // redirect with "303 See Other" to ensure the request method becomes GET
         return new RedirectResponse($targetUrl, Response::HTTP_SEE_OTHER);
     }
 
-    protected function enrichRedirectUrl(string $targetUrl, ?string $originUrl, string $requestState): string
+    protected function enrichRedirectUrl(string $targetUrl, ?string $originUrl, string $oneTimeToken): string
     {
         $targetUrlParts = [
             ...[
@@ -154,7 +162,7 @@ final class ClientRedirectRoute extends AbstractController
         }
 
         $targetUrl .= $targetUrlParts['path']
-            . '?' . \ltrim($targetUrlParts['query'] . '&state=' . \urlencode($requestState), '&')
+            . '?' . \ltrim($targetUrlParts['query'] . '&state=' . \urlencode($oneTimeToken), '&')
             . '#' . $targetUrlParts['fragment'];
 
         return $targetUrl;

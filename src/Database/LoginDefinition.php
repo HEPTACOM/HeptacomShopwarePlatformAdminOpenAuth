@@ -25,6 +25,8 @@ final class LoginDefinition extends EntityDefinition
 
     public const DEFAULT_LOGIN_EXPIRY = 600;
 
+    public const ONE_TIME_TOKEN_EXPIRY = 60;
+
     public function getEntityName(): string
     {
         return self::ENTITY_NAME;
@@ -58,6 +60,8 @@ final class LoginDefinition extends EntityDefinition
             new JsonField('payload', 'payload', [], []),
             (new StringField('type', 'type'))->addFlags(new Required()),
             (new DateTimeField('expires_at', 'expiresAt'))->addFlags(new Required()),
+            new StringField('browser_binding_hash', 'browserBindingHash', 64),
+            new StringField('one_time_token_hash', 'oneTimeTokenHash', 64),
             new CreatedAtField(),
             new UpdatedAtField(),
 
