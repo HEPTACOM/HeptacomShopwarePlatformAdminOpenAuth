@@ -49,7 +49,7 @@
         "league/oauth2-client": "^2.0",
         "league/oauth2-server": "^8.5",
         "mrjoops/oauth2-jira": "^0.2.4",
-        "mtdowling/jmespath.php": "^2.7",
+        "mtdowling/jmespath.php": "^2.9.4",
         "nyholm/psr7": "^1.5",
         "onelogin/php-saml": "^4.5.0",
         "psr/cache": "^3.0",
