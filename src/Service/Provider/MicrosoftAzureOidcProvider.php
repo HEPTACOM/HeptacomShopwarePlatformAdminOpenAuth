@@ -73,6 +73,6 @@ final class MicrosoftAzureOidcProvider extends ClientProviderContract
         $service = $this->openIdConnectService->createWithConfig($config);
         $service->discoverWellKnown();
 
-        return new OpenIdConnectClient($this->tokenPairFactory, $service);
+        return new OpenIdConnectClient($this->tokenPairFactory, $service, ['graph.microsoft.com']);
     }
 }

@@ -6,17 +6,19 @@ namespace Heptacom\AdminOpenAuth\Component\Provider;
 
 use Heptacom\AdminOpenAuth\Component\OpenIdConnect\OpenIdConnectService;
 use Heptacom\AdminOpenAuth\Contract\Client\ClientContract;
+use Heptacom\AdminOpenAuth\Contract\Client\RequestHostRestrictionContract;
 use Heptacom\AdminOpenAuth\Contract\RedirectBehaviour;
 use Heptacom\AdminOpenAuth\Contract\TokenPair;
 use Heptacom\AdminOpenAuth\Contract\User;
 use Heptacom\AdminOpenAuth\Service\TokenPairFactoryContract;
 use Psr\Http\Message\RequestInterface;
 
-final class OpenIdConnectClient extends ClientContract
+final class OpenIdConnectClient extends ClientContract implements RequestHostRestrictionContract
 {
     public function __construct(
         private readonly TokenPairFactoryContract $tokenPairFactory,
-        private readonly OpenIdConnectService $openIdConnectService
+        private readonly OpenIdConnectService $openIdConnectService,
+        private readonly array $additionalAllowedRequestHosts = [],
     ) {
     }
 
@@ -83,6 +85,28 @@ final class OpenIdConnectClient extends ClientContract
     public function authorizeRequest(RequestInterface $request, TokenPair $token): RequestInterface
     {
         return $request->withAddedHeader('Authorization', 'Bearer ' . $token->accessToken);
+    }
+
+    public function getAllowedRequestHosts(): array
+    {
+        $config = $this->openIdConnectService->getConfig();
+        $hosts = $this->additionalAllowedRequestHosts;
+
+        foreach ([
+            $config->getIssuer(),
+            $config->getDiscoveryDocumentUrl(),
+            $config->getAuthorizationEndpoint(),
+            $config->getTokenEndpoint(),
+            $config->getUserinfoEndpoint(),
+        ] as $url) {
+            $host = \parse_url((string) $url, \PHP_URL_HOST);
+
+            if (\is_string($host) && $host !== '') {
+                $hosts[] = $host;
+            }
+        }
+
+        return \array_values(\array_unique($hosts));
     }
 
     public function getInnerClient(): OpenIdConnectService
