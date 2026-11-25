@@ -3,12 +3,16 @@
 **Hinzugefügt**
 
 * Mitschnitt der Assertion-ID je Client bis zum Ablauf der SAML Anfrage hinzugefügt
+* Interface `\Heptacom\AdminOpenAuth\Contract\Client\RequestHostRestrictionContract` hinzugefügt um HTTP Anfragen an bestimmte Hosts einzuschränken
+* Fehlercode `1763600001` hinzugefügt, wenn ein Host außerhalb der Liste genutzt werden würde
 
 **Geändert**
 
 * Abhängigkeit `onelogin/php-saml: ^4.5.0` angehoben auf aktuellere Version
 * Abhängigkeit `mtdowling/jmespath.php: ^2.9.4` angehoben auf aktuellere Version
 * SAML2 Anfragen akzeptieren die Parameter `SAMLResponse` und `RelayState` nur vom Request Body statt der Queryparametern
+* Microsoft Entra OIDC geändert um eigene Anfragen auf `graph.microsoft.com` zu beschränken
+* Jira OAuth geändert um eigene Anfragen auf `api.atlassian.com` und `auth.atlassian.com` zu beschränken
 
 **Entfernt**
 
