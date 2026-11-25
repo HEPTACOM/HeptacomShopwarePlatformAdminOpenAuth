@@ -6,6 +6,7 @@ namespace Heptacom\AdminOpenAuth\Subscriber;
 
 use Heptacom\AdminOpenAuth\Component\OpenAuth\OneTimeTokenGrant;
 use Heptacom\AdminOpenAuth\Contract\LoginInterface;
+use Heptacom\AdminOpenAuth\Service\LoginBrowserBinding;
 use League\OAuth2\Server\AuthorizationServer;
 use League\OAuth2\Server\Repositories\RefreshTokenRepositoryInterface;
 use League\OAuth2\Server\Repositories\UserRepositoryInterface;
@@ -20,6 +21,7 @@ final class ApiAuthentication implements EventSubscriberInterface
         private readonly UserRepositoryInterface $userRepository,
         private readonly RefreshTokenRepositoryInterface $refreshTokenRepository,
         private readonly LoginInterface $login,
+        private readonly LoginBrowserBinding $loginBrowserBinding,
     ) {
     }
 
@@ -41,7 +43,7 @@ final class ApiAuthentication implements EventSubscriberInterface
         $tenMinuteInterval = new \DateInterval('PT10M');
         $oneWeekInterval = new \DateInterval('P1W');
 
-        $passwordGrant = new OneTimeTokenGrant($this->userRepository, $this->refreshTokenRepository, $this->login);
+        $passwordGrant = new OneTimeTokenGrant($this->userRepository, $this->refreshTokenRepository, $this->login, $this->loginBrowserBinding);
         $passwordGrant->setRefreshTokenTTL($oneWeekInterval);
 
         $this->authorizationServer->enableGrantType($passwordGrant, $tenMinuteInterval);

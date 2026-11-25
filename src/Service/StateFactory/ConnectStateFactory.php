@@ -7,6 +7,7 @@ namespace Heptacom\AdminOpenAuth\Service\StateFactory;
 use Heptacom\AdminOpenAuth\Contract\ClientFeatureCheckerInterface;
 use Heptacom\AdminOpenAuth\Contract\StateFactory\ConnectStateFactoryInterface;
 use Heptacom\AdminOpenAuth\Exception\LoadClientException;
+use Heptacom\AdminOpenAuth\Service\LoginBrowserBinding;
 use Shopware\Core\Framework\Context;
 use Shopware\Core\Framework\DataAbstractionLayer\EntityRepository;
 use Shopware\Core\Framework\Uuid\Uuid;
@@ -16,6 +17,7 @@ final class ConnectStateFactory implements ConnectStateFactoryInterface
     public function __construct(
         private readonly EntityRepository $loginsRepository,
         private readonly ClientFeatureCheckerInterface $clientFeatureChecker,
+        private readonly LoginBrowserBinding $loginBrowserBinding,
     ) {
     }
 
@@ -31,6 +33,7 @@ final class ConnectStateFactory implements ConnectStateFactoryInterface
             'clientId' => $clientId,
             'userId' => $userId,
             'state' => $state,
+            'browserBindingHash' => $this->loginBrowserBinding->bind(),
             'type' => 'connect',
             'payload' => [
                 'redirectTo' => $redirectTo,

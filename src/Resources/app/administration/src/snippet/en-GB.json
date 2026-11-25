@@ -15,6 +15,9 @@
                 "primaryKey": "Primary key",
                 "timeZone": "Time zone"
             }
+        },
+        "login": {
+            "differentBrowser": "The login was started in a different browser. Please restart the login in this browser."
         }
     }
 }

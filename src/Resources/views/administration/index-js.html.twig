@@ -51,8 +51,30 @@
                     });
 
                     redirectHandler();
+                }).catch((error) => {
+                    if (isDifferentBrowserError(error)) {
+                        notifyDifferentBrowser();
+
+                        return;
+                    }
+
+                    throw error;
                 });
             }
+        }
+
+        function isDifferentBrowserError(error) {
+            const errors = error?.response?.data?.errors ?? [];
+
+            return errors.some((item) => String(item?.code) === '{{ constant('Heptacom\\AdminOpenAuth\\Component\\OpenAuth\\OneTimeTokenGrant::ERROR_CODE_DIFFERENT_BROWSER') }}');
+        }
+
+        function notifyDifferentBrowser() {
+            Shopware.State.dispatch('notification/createNotification', {
+                variant: 'error',
+                title: Shopware.Snippet.tc('global.default.error'),
+                message: Shopware.Snippet.tc('heptacom-admin-open-auth.login.differentBrowser'),
+            });
         }
 
         function handleLoginRoute() {
