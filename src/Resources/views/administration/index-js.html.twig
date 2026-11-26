@@ -168,9 +168,7 @@
                     baseURL: Shopware.Context.api.apiPath
                 });
             } catch (error) {
-                if (isDifferentBrowserError(error)) {
-                    notifyDifferentBrowser();
-
+                if (notifyTokenError(error)) {
                     return;
                 }
 
@@ -186,18 +184,60 @@
             redirectHandler();
         }
 
-        function isDifferentBrowserError(error) {
-            const errors = error?.response?.data?.errors ?? [];
-
-            return errors.some((item) => String(item?.code) === '{{ constant('Heptacom\\AdminOpenAuth\\Component\\OpenAuth\\OneTimeTokenGrant::ERROR_CODE_DIFFERENT_BROWSER') }}');
+        function getTokenErrors(error) {
+            return error?.response?.data?.errors ?? [];
         }
 
-        function notifyDifferentBrowser() {
-            Shopware.Store.get('notification').createNotification({
-                variant: 'error',
-                title: Shopware.Snippet.tc('global.default.error'),
-                message: Shopware.Snippet.tc('heptacom-admin-open-auth.login.differentBrowser'),
-            });
+        function getOrigin(value) {
+            try {
+                const url = new URL(value);
+
+                return ['http:', 'https:'].includes(url.protocol) ? url.origin : null;
+            } catch (e) {
+                return null;
+            }
+        }
+
+        /**
+         * Shows a notification for one-time token errors the user can act on and returns whether one was shown.
+         */
+        function notifyTokenError(error) {
+            const errors = getTokenErrors(error);
+            const differentHostError = errors.find((item) => String(item?.code) === '{{ constant('Heptacom\\AdminOpenAuth\\Component\\OpenAuth\\OneTimeTokenGrant::ERROR_CODE_DIFFERENT_HOST') }}');
+
+            if (differentHostError) {
+                const origin = getOrigin(differentHostError.detail);
+
+                if (origin !== null) {
+                    const adminUrl = origin + window.location.pathname + '#/login';
+
+                    Shopware.Store.get('notification').createNotification({
+                        variant: 'error',
+                        title: Shopware.Snippet.tc('global.default.error'),
+                        message: Shopware.Snippet.tc('heptacom-admin-open-auth.login.differentHost', { origin }),
+                        actions: [{
+                            label: Shopware.Snippet.tc('heptacom-admin-open-auth.login.openOnOrigin', { origin }),
+                            method: () => {
+                                window.location.href = adminUrl;
+                            },
+                        }],
+                    });
+
+                    return true;
+                }
+            }
+
+            if (errors.some((item) => String(item?.code) === '{{ constant('Heptacom\\AdminOpenAuth\\Component\\OpenAuth\\OneTimeTokenGrant::ERROR_CODE_DIFFERENT_BROWSER') }}')) {
+                Shopware.Store.get('notification').createNotification({
+                    variant: 'error',
+                    title: Shopware.Snippet.tc('global.default.error'),
+                    message: Shopware.Snippet.tc('heptacom-admin-open-auth.login.differentBrowser'),
+                });
+
+                return true;
+            }
+
+            return false;
         }
 
         async function getShopwareService(serviceName, timeout = 10000) {

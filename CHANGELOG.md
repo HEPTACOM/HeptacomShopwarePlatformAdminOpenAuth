@@ -6,6 +6,7 @@
 * Added interface `\Heptacom\AdminOpenAuth\Contract\Client\RequestHostRestrictionContract` to restrict HTTP requests to allowed hosts
 * Added error code `1763600001`, when a host outside of the list is tried to be used
 * Added error code `1795629378`, when a one-time token is redeemed in a different browser than the one that started the login, and a notification in the administration asking to restart the login in this browser
+* Added error code `1795701277` and a warning log entry, when a one-time token is redeemed on a different host than the one that started the login, and a notification in the administration with a link to the administration on that host
 * Added `LoginInterface::createOneTimeToken()` to provide a separate, short-lived one-time token for each login
 * Added cookie `heptacom_admin_open_auth_binding` to the admin login process
 

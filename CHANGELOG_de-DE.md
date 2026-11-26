@@ -6,6 +6,7 @@
 * Interface `\Heptacom\AdminOpenAuth\Contract\Client\RequestHostRestrictionContract` hinzugefügt um HTTP Anfragen an bestimmte Hosts einzuschränken
 * Fehlercode `1763600001` hinzugefügt, wenn ein Host außerhalb der Liste genutzt werden würde
 * Fehlercode `1795629378` hinzugefügt, wenn ein One-Time-Token in einem anderen Browser eingelöst wird als dem, der den Login gestartet hat, sowie eine Benachrichtigung in der Administration, die Anmeldung in diesem Browser neu zu starten
+* Fehlercode `1795701277` und Warnung im Log hinzugefügt, wenn ein One-Time-Token auf einem anderen Host eingelöst wird als dem, auf dem der Login gestartet wurde, sowie eine Benachrichtigung in der Administration mit einem Link zur Administration auf diesem Host
 * `LoginInterface::createOneTimeToken()` hinzugefügt, um einen separaten, kurzlebigen One-Time-Token für den Login nutzen zu können
 * Cookie `heptacom_admin_open_auth_binding` (`HttpOnly`, `SameSite=Lax`, `Secure` bei HTTPS) hinzugefügt
 

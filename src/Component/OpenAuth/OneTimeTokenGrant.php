@@ -14,6 +14,7 @@ use League\OAuth2\Server\Grant\PasswordGrant;
 use League\OAuth2\Server\Repositories\RefreshTokenRepositoryInterface;
 use League\OAuth2\Server\Repositories\UserRepositoryInterface;
 use Psr\Http\Message\ServerRequestInterface;
+use Psr\Log\LoggerInterface;
 use Shopware\Core\Framework\Api\OAuth\User\User;
 use Shopware\Core\Framework\Context;
 
@@ -24,11 +25,19 @@ final class OneTimeTokenGrant extends PasswordGrant
      */
     public const ERROR_CODE_DIFFERENT_BROWSER = 1795629378;
 
+    /**
+     * Error code of the token response, when the one-time token is redeemed on a different host than the one that started the login.
+     *
+     * Returns the origin of the host that started the login (scheme, host and port) as error detail.
+     */
+    public const ERROR_CODE_DIFFERENT_HOST = 1795701277;
+
     public function __construct(
         UserRepositoryInterface $userRepository,
         RefreshTokenRepositoryInterface $refreshTokenRepository,
         private readonly LoginInterface $login,
         private readonly LoginBrowserBinding $loginBrowserBinding,
+        private readonly LoggerInterface $logger,
     ) {
         parent::__construct($userRepository, $refreshTokenRepository);
     }
@@ -54,6 +63,8 @@ final class OneTimeTokenGrant extends PasswordGrant
             throw OAuthServerException::invalidRequest('one_time_token', 'Expired');
         }
 
+        $this->verifyHost($request, $loginState);
+
         $bindingSecret = $request->getCookieParams()[LoginBrowserBinding::COOKIE_NAME] ?? null;
 
         if (!$this->loginBrowserBinding->verify($loginState->browserBindingHash, $bindingSecret)) {
@@ -61,5 +72,44 @@ final class OneTimeTokenGrant extends PasswordGrant
         }
 
         return new User($loginState->userId);
+    }
+
+    /**
+     * Rejects a one-time token that is redeemed on a different host than the one that started the login, as the browser binding cookie never reaches that host.
+     *
+     * Throws an {@see OAuthServerException} with {@see self::ERROR_CODE_DIFFERENT_HOST} and the origin of the starting host as hint.
+     * Side effect: logs a warning with both hosts.
+     */
+    private function verifyHost(ServerRequestInterface $request, LoginEntity $loginState): void
+    {
+        $originUrl = $loginState->payload['originUrl'] ?? null;
+
+        if (!\is_string($originUrl)) {
+            return;
+        }
+
+        $originUrlParts = \parse_url($originUrl);
+        $originHost = \is_array($originUrlParts) ? ($originUrlParts['host'] ?? '') : '';
+        $requestHost = $request->getUri()->getHost();
+
+        if ($originHost === '' || \strcasecmp($originHost, $requestHost) === 0) {
+            return;
+        }
+
+        $origin = ($originUrlParts['scheme'] ?? 'https') . '://' . $originHost
+            . (\array_key_exists('port', $originUrlParts) ? ':' . $originUrlParts['port'] : '');
+
+        $this->logger->warning(
+            'One-time token was redeemed on a different host than the one that started the login',
+            [
+                'log_code' => self::ERROR_CODE_DIFFERENT_HOST,
+                'login' => $loginState->getId(),
+                'user' => $loginState->userId,
+                'origin_host' => $originHost,
+                'request_host' => $requestHost,
+            ]
+        );
+
+        throw new OAuthServerException('The login was started on a different host', self::ERROR_CODE_DIFFERENT_HOST, 'invalid_request', 400, $origin);
     }
 }
