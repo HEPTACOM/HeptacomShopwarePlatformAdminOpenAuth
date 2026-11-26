@@ -17,7 +17,9 @@
             }
         },
         "login": {
-            "differentBrowser": "Die Anmeldung wurde in einem anderen Browser gestartet. Bitte starten Sie die Anmeldung in diesem Browser erneut."
+            "differentBrowser": "Die Anmeldung wurde in einem anderen Browser gestartet. Bitte starten Sie die Anmeldung in diesem Browser erneut.",
+            "differentHost": "Die Anmeldung wurde auf {origin} gestartet. Bitte öffnen Sie die Administration dort oder starten Sie die Anmeldung auf dieser Adresse erneut.",
+            "openOnOrigin": "Administration auf {origin} öffnen"
         }
     }
 }

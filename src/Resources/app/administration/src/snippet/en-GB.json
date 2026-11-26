@@ -17,7 +17,9 @@
             }
         },
         "login": {
-            "differentBrowser": "The login was started in a different browser. Please restart the login in this browser."
+            "differentBrowser": "The login was started in a different browser. Please restart the login in this browser.",
+            "differentHost": "The login was started on {origin}. Please open the administration there or restart the login on this address.",
+            "openOnOrigin": "Open administration on {origin}"
         }
     }
 }
