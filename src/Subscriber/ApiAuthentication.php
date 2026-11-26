@@ -10,6 +10,7 @@ use Heptacom\AdminOpenAuth\Service\LoginBrowserBinding;
 use League\OAuth2\Server\AuthorizationServer;
 use League\OAuth2\Server\Repositories\RefreshTokenRepositoryInterface;
 use League\OAuth2\Server\Repositories\UserRepositoryInterface;
+use Psr\Log\LoggerInterface;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 use Symfony\Component\HttpKernel\Event\RequestEvent;
 use Symfony\Component\HttpKernel\KernelEvents;
@@ -22,6 +23,7 @@ final class ApiAuthentication implements EventSubscriberInterface
         private readonly RefreshTokenRepositoryInterface $refreshTokenRepository,
         private readonly LoginInterface $login,
         private readonly LoginBrowserBinding $loginBrowserBinding,
+        private readonly LoggerInterface $logger,
     ) {
     }
 
@@ -43,7 +45,7 @@ final class ApiAuthentication implements EventSubscriberInterface
         $tenMinuteInterval = new \DateInterval('PT10M');
         $oneWeekInterval = new \DateInterval('P1W');
 
-        $passwordGrant = new OneTimeTokenGrant($this->userRepository, $this->refreshTokenRepository, $this->login, $this->loginBrowserBinding);
+        $passwordGrant = new OneTimeTokenGrant($this->userRepository, $this->refreshTokenRepository, $this->login, $this->loginBrowserBinding, $this->logger);
         $passwordGrant->setRefreshTokenTTL($oneWeekInterval);
 
         $this->authorizationServer->enableGrantType($passwordGrant, $tenMinuteInterval);
