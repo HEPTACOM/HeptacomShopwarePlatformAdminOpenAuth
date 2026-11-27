@@ -43,6 +43,7 @@ services:
     Heptacom\AdminOpenAuth\:
         resource: '../../*'
         exclude:
+            - '../../Component/OpenAuth/SsoSessionRefreshTokenRepository.php'
             - '../../Database/*Collection.php'
             - '../../Database/*Entity.php'
             - '../../Exception/*'
@@ -73,6 +74,11 @@ services:
         calls:
             - setDecorated: [ '@Heptacom\AdminOpenAuth\Component\OpenAuth\AuthorizationServer.inner' ]
             - setSystemConfigService: [ '@Shopware\Core\System\SystemConfig\SystemConfigService' ]
+            - setSsoSessionTracker: [ '@Heptacom\AdminOpenAuth\Component\OpenAuth\SsoSessionTracker' ]
+
+    Heptacom\AdminOpenAuth\Component\OpenAuth\SsoSessionTracker:
+        arguments:
+            $refreshTokenRepository: '@Shopware\Core\Framework\Api\OAuth\RefreshTokenRepository'
 
     Heptacom\AdminOpenAuth\Contract\Client\ClientFactoryContract:
         arguments:
@@ -156,7 +162,7 @@ services:
         arguments:
             - '@shopware.api.authorization_server'
             - '@Shopware\Core\Framework\Api\OAuth\UserRepository'
-            - '@Shopware\Core\Framework\Api\OAuth\RefreshTokenRepository'
+            - '@Heptacom\AdminOpenAuth\Component\OpenAuth\SsoSessionTracker'
 
     Heptacom\AdminOpenAuth\Service\UserResolver:
         arguments:

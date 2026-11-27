@@ -12,6 +12,8 @@ final class KskHeptacomAdminOpenAuth extends Plugin
 {
     public const CONFIG_DENY_PASSWORD_LOGIN = 'KskHeptacomAdminOpenAuth.config.denyPasswordLogin';
 
+    public const CONFIG_MAX_SSO_SESSION_LIFETIME = 'KskHeptacomAdminOpenAuth.config.maxSsoSessionLifetime';
+
     public const CONFIG_ENABLE_UNIFIED_REDIRECT_DOMAIN = 'KskHeptacomAdminOpenAuth.config.enableUnifiedRedirectDomain';
     public const CONFIG_UNIFIED_REDIRECT_DOMAIN = 'KskHeptacomAdminOpenAuth.config.unifiedRedirectDomain';
 
@@ -20,6 +22,7 @@ final class KskHeptacomAdminOpenAuth extends Plugin
      * The tables are removed in the order they are defined here.
      */
     private const PLUGIN_TABLES = [
+        'heptacom_admin_open_auth_sso_refresh_token',
         'heptacom_admin_open_auth_user_token',
         'heptacom_admin_open_auth_user_key',
         'heptacom_admin_open_auth_user_email',
