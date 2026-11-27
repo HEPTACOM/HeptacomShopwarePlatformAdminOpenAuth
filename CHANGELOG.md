@@ -24,6 +24,8 @@
 * Limited `@odata.nextLink` pagination of the OData request rules to 10 pages
 * Changed `LoginInterface::pop()` use the new one-item token for login and confirmation
 * Changed role assignment rules that make every user an administrator to need an acknowledgement
+* Added route ACL hints like the DAL checks so routes exit with a better error message
+* Changed integration of user profile to match Shopware decision on linked clients
 
 **Removed**
 

@@ -27,6 +27,7 @@ final class AdminUserClientMetadataUrlRoute extends AbstractController
         path: '/api/_action/heptacom_admin_open_auth_provider/client-metadata-url',
         name: 'api.heptacom.admin_open_auth.provider.metadata-url',
         defaults: [
+            '_acl' => ['heptacom_admin_open_auth_client:read'],
             '_routeScope' => ['administration'],
         ],
         methods: ['POST']

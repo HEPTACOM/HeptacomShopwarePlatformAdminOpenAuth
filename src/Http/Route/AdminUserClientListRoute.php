@@ -14,6 +14,7 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 
 final class AdminUserClientListRoute extends AbstractController
@@ -33,13 +34,17 @@ final class AdminUserClientListRoute extends AbstractController
     )]
     public function clientList(Request $request, Context $context): Response
     {
+        /** @var AdminApiSource $adminApiSource */
+        $adminApiSource = $context->getSource();
+        $ownUserId = $adminApiSource->getUserId();
         $userId = $request->query->getString('userId');
 
         if ($userId === '') {
-            /** @var AdminApiSource $adminApiSource */
-            $adminApiSource = $context->getSource();
+            $userId = $ownUserId;
+        }
 
-            $userId = $adminApiSource->getUserId();
+        if (!\hash_equals((string) $ownUserId, $userId) && !$adminApiSource->isAllowed('user:read')) {
+            throw new AccessDeniedHttpException('Missing privilege user:read to list the clients of another user');
         }
 
         $criteria = new Criteria();

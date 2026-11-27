@@ -24,6 +24,8 @@
 * Die `@odata.nextLink`-Paginierung der OData-Request-Regeln ist auf 10 Seiten begrenzt
 * `LoginInterface::pop()` erwartet nun das neue One-Time-Token statt des States und für Login und Bestätigung integriert
 * Beim Speichern einer Regel, die jeden Benutzer zum Administrator macht, muss dies nun bestätigt werden.
+* Routendefinitionen mit ACL Hinweisen versehen wie das DAL bereits geprüft hätte für eine klare Fehlermeldung
+* Profileinsicht angepasst an den Shopwarestandard bezüglich verknüpfte Loginanbieter und Loginstatus
 
 **Entfernt**
 

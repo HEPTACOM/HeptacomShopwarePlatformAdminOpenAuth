@@ -40,8 +40,11 @@ final class AdminUserClientRemoteConnectRoute extends AbstractController
 
         /** @var AdminApiSource $adminApiSource */
         $adminApiSource = $context->getSource();
-        $systemContext = $context->scope(Context::SYSTEM_SCOPE, static fn (Context $context): Context => $context);
-        $state = $this->connectStateFactory->create($clientId, $adminApiSource->getUserId(), $redirectTo, $systemContext);
+        $userId = $adminApiSource->getUserId();
+        $state = $context->scope(
+            Context::SYSTEM_SCOPE,
+            fn (Context $systemContext): string => $this->connectStateFactory->create($clientId, $userId, $redirectTo, $systemContext)
+        );
         $redirectBehaviour = $this->redirectBehaviourFactory->createRedirectBehaviour($clientId, $context);
         $target = $this->clientLoader->load($clientId, $context)->getLoginUrl($state, $redirectBehaviour);
 
