@@ -31,6 +31,10 @@
 
 * Removed support for `robrichards/xmlseclibs` below 4.0.1 by adding a conflict with `robrichards/xmlseclibs: <4.0.1`
 
+**Fixed**
+
+* Fixed login with an identity provider response lacking a user identifier or a valid e-mail address to ensure Shopware will receive an e-mail address
+
 # 9.2.0
 
 **Added**

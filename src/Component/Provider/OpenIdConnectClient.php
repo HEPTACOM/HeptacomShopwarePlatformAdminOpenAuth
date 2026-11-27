@@ -88,8 +88,8 @@ final class OpenIdConnectClient extends ClientContract implements StandaloneClie
             $result->picture = $this->getInnerClient()->getUserPicture($user->getPicture(), $token);
         }
 
-        $result->primaryEmail = $user->getEmail();
-        $result->emails = [$user->getEmail()];
+        $result->primaryEmail = $user->getEmail() ?? '';
+        $result->emails = \array_filter([$user->getEmail()]);
         $result->timezone = $user->getZoneinfo();
 
         if ($user->getLocale() !== null) {
