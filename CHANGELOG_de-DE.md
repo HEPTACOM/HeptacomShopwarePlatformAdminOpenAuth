@@ -13,6 +13,7 @@
 * Bei jedem Login, bei dem eine solche Regel Administratorrechte vergibt, wird ein Warnhinweis protokolliert.
 * Neue Einstellung `unconditionalAdminAcknowledged` in der Aktionskonfiguration von Rollenzuweisungsregeln
 * Mitschnitt des zeitlichen Ablaufs des Passwortbestätigungsablaufs für mögliche Fehleranalyse hinzugefügt
+* Neues Feld für Zugangsdaten an Clients hinzugefügt um Geheimnisse mit dem APP_SECRET verschlüsselt abspeichern zu können
 
 **Geändert**
 
