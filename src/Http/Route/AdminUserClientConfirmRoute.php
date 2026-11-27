@@ -35,8 +35,11 @@ final class AdminUserClientConfirmRoute extends AbstractController
     {
         /** @var AdminApiSource $adminApiSource */
         $adminApiSource = $context->getSource();
-        $systemContext = $context->scope(Context::SYSTEM_SCOPE, static fn (Context $context): Context => $context);
-        $state = $this->confirmStateFactory->create($clientId, $adminApiSource->getUserId(), $systemContext);
+        $userId = $adminApiSource->getUserId();
+        $state = $context->scope(
+            Context::SYSTEM_SCOPE,
+            fn (Context $systemContext): string => $this->confirmStateFactory->create($clientId, $userId, $systemContext)
+        );
         $redirectBehaviour = $this->redirectBehaviourFactory->createRedirectBehaviour($clientId, $context);
         $target = $this->clientLoader->load($clientId, $context)->getLoginUrl($state, $redirectBehaviour);
 

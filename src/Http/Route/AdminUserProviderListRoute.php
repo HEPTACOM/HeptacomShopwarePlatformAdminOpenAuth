@@ -21,6 +21,7 @@ final class AdminUserProviderListRoute extends AbstractController
         path: '/api/_action/heptacom_admin_open_auth_provider/list',
         name: 'api.heptacom.admin_open_auth.provider.list',
         defaults: [
+            '_acl' => ['heptacom_admin_open_auth_client:read'],
             '_routeScope' => ['administration'],
         ],
         methods: ['GET']
