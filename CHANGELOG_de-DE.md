@@ -37,6 +37,7 @@
 **Behoben**
 
 * Login mit einer Identity-Provider-Antwort ohne Benutzerkennung oder gültige E-Mail-Adresse behoben damit Shopware eine E-Mail-Adresse im E-Mail-Feld zugesichert wird
+* SAML2-Provider-Einstellung `requestedAuthnContext` für komplexe IdPs angepasst
 
 # 9.2.0
 

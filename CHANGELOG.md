@@ -37,6 +37,7 @@
 **Fixed**
 
 * Fixed login with an identity provider response lacking a user identifier or a valid e-mail address to ensure Shopware will receive an e-mail address
+* Changed SAML2 provider setting `requestedAuthnContext` for complex IdPs
 
 # 9.2.0
 
