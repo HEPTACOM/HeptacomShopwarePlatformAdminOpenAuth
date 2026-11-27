@@ -185,6 +185,7 @@ class Saml2ServiceProviderService
             }
 
             $this->rejectReplay($auth);
+            $this->assertAuthnContext($auth);
 
             return $auth;
         } catch (\Exception $e) {
@@ -246,6 +247,56 @@ class Saml2ServiceProviderService
 
         if (!$this->cache->save($item)) {
             throw new OneLoginSaml2Error('Invalid response: assertion could not be marked as used');
+        }
+    }
+
+    /**
+     * @throws OneLoginSaml2Error
+     */
+    protected function assertAuthnContext(Auth $auth): void
+    {
+        $requested = \array_values(\array_filter(
+            $this->config->getRequestedAuthnContext(),
+            static fn (mixed $context): bool => \is_string($context) && $context !== ''
+        ));
+
+        if ($requested === []) {
+            return;
+        }
+
+        $responseXml = $auth->getLastResponseXML();
+
+        if (!\is_string($responseXml) || $responseXml === '') {
+            throw new OneLoginSaml2Error('Invalid response: authentication context could not be determined');
+        }
+
+        $document = new \DOMDocument();
+
+        if (!$document->loadXML($responseXml, \LIBXML_NONET)) {
+            throw new OneLoginSaml2Error('Invalid response: authentication context could not be determined');
+        }
+
+        $xpath = new \DOMXPath($document);
+        $xpath->registerNamespace('samlp', 'urn:oasis:names:tc:SAML:2.0:protocol');
+        $xpath->registerNamespace('saml', 'urn:oasis:names:tc:SAML:2.0:assertion');
+
+        $statements = $xpath->query('/samlp:Response/saml:Assertion/saml:AuthnStatement');
+
+        if ($statements === false || $statements->length === 0) {
+            throw new OneLoginSaml2Error('Invalid response: missing authentication statement');
+        }
+
+        foreach ($statements as $statement) {
+            $classRefs = $xpath->query('./saml:AuthnContext/saml:AuthnContextClassRef', $statement);
+            $classRef = $classRefs !== false && $classRefs->length === 1 ? \trim((string) $classRefs->item(0)?->textContent) : '';
+
+            if (!\in_array($classRef, $requested, true)) {
+                throw new OneLoginSaml2Error(\sprintf(
+                    'Invalid response: authentication context "%s" does not match the requested ones (%s)',
+                    $classRef,
+                    \implode(', ', $requested)
+                ));
+            }
         }
     }
 
