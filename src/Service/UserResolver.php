@@ -14,6 +14,7 @@ use Heptacom\AdminOpenAuth\Contract\UserEmailInterface;
 use Heptacom\AdminOpenAuth\Contract\UserKeyInterface;
 use Heptacom\AdminOpenAuth\Contract\UserResolverInterface;
 use Heptacom\AdminOpenAuth\Contract\UserTokenInterface;
+use Heptacom\AdminOpenAuth\Exception\InvalidUserIdentityException;
 use Heptacom\AdminOpenAuth\Exception\UserMismatchException;
 use Psr\Log\LoggerInterface;
 use Shopware\Core\Defaults;
@@ -54,6 +55,8 @@ final readonly class UserResolver implements UserResolverInterface
 
     public function resolve(User $user, string $state, string $clientId, Context $context): void
     {
+        $this->assertValidIdentity($user);
+
         $userId = $this->login->getUser($state, $context);
         $mappedUserId = $this->findUserId($user, $clientId, $context);
         $isNew = false;
@@ -72,6 +75,22 @@ final readonly class UserResolver implements UserResolverInterface
 
         $this->postUpdates($user, $mappedUserId, $state, $isNew, $clientId, $context);
         $user->addArrayExtension('shopwareUser', ['id' => $mappedUserId]);
+    }
+
+    protected function assertValidIdentity(User $user): void
+    {
+        if (\trim($user->primaryKey) === '') {
+            throw new InvalidUserIdentityException(InvalidUserIdentityException::REASON_MISSING_KEY);
+        }
+
+        if (\filter_var($user->primaryEmail, \FILTER_VALIDATE_EMAIL) === false) {
+            throw new InvalidUserIdentityException(InvalidUserIdentityException::REASON_INVALID_EMAIL);
+        }
+
+        $user->emails = \array_values(\array_filter(
+            $user->emails,
+            static fn ($email): bool => \is_string($email) && \filter_var($email, \FILTER_VALIDATE_EMAIL) !== false
+        ));
     }
 
     protected function postUpdates(
