@@ -92,6 +92,11 @@ services:
         arguments:
             - '@Heptacom\AdminOpenAuth\Service\OpenAuth\OneTimeTokenClientRepository.inner'
 
+    Heptacom\AdminOpenAuth\Component\Provider\ClientSecretsEntityWriterDecorator:
+        decorates: Shopware\Core\Framework\DataAbstractionLayer\Write\EntityWriter
+        arguments:
+            - '@Heptacom\AdminOpenAuth\Component\Provider\ClientSecretsEntityWriterDecorator.inner'
+
     Heptacom\AdminOpenAuth\Service\Provider\CidaasClientEntityWriter:
         decorates: Shopware\Core\Framework\DataAbstractionLayer\Write\EntityWriter
         arguments:

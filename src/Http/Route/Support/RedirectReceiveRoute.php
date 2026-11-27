@@ -45,7 +45,7 @@ class RedirectReceiveRoute
             throw new RedirectReceiveMissingStateException($params, $behaviour->stateKey);
         }
 
-        $oauthClient = $this->clientFactory->create($client->provider, $client->config);
+        $oauthClient = $this->clientFactory->create($client->provider, $client->getConfigWithSecrets());
         $user = $oauthClient->getUser($state, $code, $behaviour);
         $user->addArrayExtension('requestState', [
             'requestState' => $state,
