@@ -7,6 +7,7 @@ namespace Heptacom\AdminOpenAuth\Database;
 use Shopware\Core\Framework\DataAbstractionLayer\EntityDefinition;
 use Shopware\Core\Framework\DataAbstractionLayer\Field\BoolField;
 use Shopware\Core\Framework\DataAbstractionLayer\Field\CreatedAtField;
+use Shopware\Core\Framework\DataAbstractionLayer\Field\Flag\ApiAware;
 use Shopware\Core\Framework\DataAbstractionLayer\Field\Flag\CascadeDelete;
 use Shopware\Core\Framework\DataAbstractionLayer\Field\Flag\PrimaryKey;
 use Shopware\Core\Framework\DataAbstractionLayer\Field\Flag\Required;
@@ -56,6 +57,7 @@ final class ClientDefinition extends EntityDefinition
             (new BoolField('store_user_token', 'storeUserToken'))->addFlags(new Required()),
             (new BoolField('keep_user_updated', 'keepUserUpdated'))->addFlags(new Required()),
             (new JsonField('config', 'config', [], []))->addFlags(new Required()),
+            (new JsonField('secrets', 'secrets', [], []))->removeFlag(ApiAware::class),
             new CreatedAtField(),
             new UpdatedAtField(),
 

@@ -66,7 +66,7 @@ final class ClientRedirectRoute extends AbstractController
             ->onReceiveRequest(
                 $psrHttpFactory->createRequest($request),
                 $client->provider,
-                $client->config,
+                $client->getConfigWithSecrets(),
                 $this->redirectBehaviourFactory->createRedirectBehaviour($clientId, $context),
                 $client->rules
             );

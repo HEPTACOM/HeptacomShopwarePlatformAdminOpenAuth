@@ -27,6 +27,8 @@ final class ClientEntity extends Entity
 
     public ?array $config = null;
 
+    public ?array $secrets = null;
+
     public ?LoginCollection $logins = null;
 
     public ?UserEmailCollection $userEmails = null;
@@ -36,4 +38,25 @@ final class ClientEntity extends Entity
     public ?UserTokenCollection $userTokens = null;
 
     public ?ClientRuleCollection $rules = null;
+
+    /**
+     * The configuration including the stored secrets. Only for internal use.
+     */
+    public function getConfigWithSecrets(): array
+    {
+        return ClientSecretCodec::merge($this->config ?? [], $this->secrets ?? []);
+    }
+
+    public function jsonSerialize(): array
+    {
+        $data = parent::jsonSerialize();
+
+        unset($data['secrets']);
+
+        if (\is_array($data['config'] ?? null)) {
+            $data['config'] = ClientSecretCodec::mask($data['config'], $this->secrets ?? []);
+        }
+
+        return $data;
+    }
 }
