@@ -63,7 +63,7 @@ final class JiraClient extends ClientContract implements RequestHostRestrictionC
         $result->primaryKey = $user->getId();
         $result->tokenPair = $this->tokenPairFactory->fromLeagueToken($token);
         $result->displayName = $user->getName();
-        $result->primaryEmail = $user->getEmail();
+        $result->primaryEmail = (string) $user->getEmail();
         $result->timezone = $fullUserData['timezone'] ?? null;
         $result->addArrayExtension('resourceOwner', $user->toArray());
 
