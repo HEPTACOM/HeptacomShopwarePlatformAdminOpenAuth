@@ -14,6 +14,8 @@
 * Neue Einstellung `unconditionalAdminAcknowledged` in der Aktionskonfiguration von Rollenzuweisungsregeln
 * Mitschnitt des zeitlichen Ablaufs des Passwortbestätigungsablaufs für mögliche Fehleranalyse hinzugefügt
 * Neues Feld für Zugangsdaten an Clients hinzugefügt um Geheimnisse mit dem APP_SECRET verschlüsselt abspeichern zu können
+* Tabelle `heptacom_admin_open_auth_sso_refresh_token` hinzugefügt, um den SSO-Anmeldezeitpunkt von Refresh-Tokens zu speichern
+* Plugin-Einstellung `maxSsoSessionLifetime` (Standard: 12 Stunden) hinzugefügt um das Erzwingen einer täglichen Neuanmeldung zu ermöglichen
 
 **Geändert**
 

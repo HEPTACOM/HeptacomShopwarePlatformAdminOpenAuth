@@ -24,6 +24,16 @@
             <defaultValue>true</defaultValue>
         </input-field>
 
+        <input-field type="int">
+            <name>maxSsoSessionLifetime</name>
+            <label>Maximum session lifetime after SSO login (hours)</label>
+            <label lang="de-DE">Maximale Sitzungsdauer nach SSO-Anmeldung (Stunden)</label>
+            <helpText>Sessions started by an SSO login can only be extended until this many hours after the login. Afterwards a new SSO login is required, so changes at the identity provider (deactivated users, changed roles) take effect. Set to 0 to disable the limit (not recommended).</helpText>
+            <helpText lang="de-DE">Sitzungen, die durch eine SSO-Anmeldung gestartet wurden, können nur bis zu dieser Anzahl Stunden nach der Anmeldung verlängert werden. Danach ist eine erneute SSO-Anmeldung nötig, damit Änderungen am Identity Provider (deaktivierte Benutzer, geänderte Rollen) wirksam werden. 0 deaktiviert die Begrenzung (nicht empfohlen).</helpText>
+            <defaultValue>12</defaultValue>
+            <min>0</min>
+        </input-field>
+
     </card>
 
     <card>
