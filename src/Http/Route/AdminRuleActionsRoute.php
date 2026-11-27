@@ -23,6 +23,7 @@ final class AdminRuleActionsRoute extends AbstractController
         path: '/api/_action/heptacom_admin_open_auth_rule_actions/list',
         name: 'api.heptacom.admin_open_auth.rule_actions.list',
         defaults: [
+            '_acl' => ['heptacom_admin_open_auth_client:read'],
             '_routeScope' => ['administration'],
         ],
         methods: ['GET']
