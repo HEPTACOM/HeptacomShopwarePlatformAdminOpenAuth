@@ -73,6 +73,8 @@
             autoRedirect: {{ heptacom_admin_auth_config('enableAutoRedirect') ? 'true' : 'false' }},
         };
 
+        window.heptacomAdminOpenAuthSettings = SSO_SHOPWARE_SETTINGS;
+
         async function getClientRoutes() {
             const clientRoutes = {{ url('administration.heptacom.admin_open_auth.routes')|json_encode|raw }};
 
