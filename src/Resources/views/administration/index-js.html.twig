@@ -22,6 +22,10 @@
 </style>
 <script{% if cspNonce is defined %} nonce="{{ cspNonce }}" {% endif %}>
     (function () {
+        window.heptacomAdminOpenAuthSettings = {
+            disablePasswordLogin: {{ config('KskHeptacomAdminOpenAuth.config.denyPasswordLogin') ? 'true' : 'false' }},
+        };
+
         async function getClientRoutes() {
             const clientRoutes = {{ url('administration.heptacom.admin_open_auth.routes')|json_encode|raw }};
 
