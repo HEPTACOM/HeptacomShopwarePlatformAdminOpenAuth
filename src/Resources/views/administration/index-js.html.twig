@@ -129,6 +129,8 @@
             autoRedirect: {{ heptacom_admin_auth_config('enableAutoRedirect') ? 'true' : 'false' }},
         };
 
+        window.heptacomAdminOpenAuthSettings = SSO_SHOPWARE_SETTINGS;
+
         class SsoError extends Error {
             constructor(message) {
                 super(`[HEPTACOM Admin Open Auth] ${message}`);

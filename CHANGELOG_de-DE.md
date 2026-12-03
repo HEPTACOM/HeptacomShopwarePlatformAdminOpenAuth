@@ -43,6 +43,7 @@
 * Die Regelbedingung E-Mail-Adresse trifft nur noch auf verifizierte oder vertraute E-Mail-Adressen zu. *Für bestehende Provider ohne Auswirkung, da `trustIdpEmails` dort aktiviert ist*
 * Der SAML2-Client verwendet nur noch den ersten Wert des E-Mail-Attributs. *Betrifft nur SAML2-Provider, die mehrere E-Mail-Adressen senden*
 * `UserEmailInterface::searchUser` erwartet nun die Client-ID. *Betrifft nur eigene Aufrufe oder Implementierungen von `UserEmailInterface`*
+* Anzeige der Passworteinstellungen im Benutzerprofil und der Passwortbestätigung für Benutzer ohne Leseberechtigung auf die Systemkonfiguration ermöglicht
 
 **Entfernt**
 
@@ -56,6 +57,7 @@
 * Weiterleitung für alle Flows auf die neue Host-Einstellung und bestehende einheitliche Redirect-Domain angepasst
 * Nutzung von Entity-ID und ACS-URL für JumpCloud- und SAML2-Flows auf die neue Host-Einstellung und bestehende einheitliche Redirect-Domain angepasst
 * Verbinden eines Providers im Benutzerprofil bei abweichenden E-Mail-Adressen behoben
+* Verknüpfen und Bestätigen von Identity Providern im Benutzerprofil für Benutzer ohne Berechtigungen auf die Identity-Provider-Konfiguration behoben
 
 # 9.2.0
 

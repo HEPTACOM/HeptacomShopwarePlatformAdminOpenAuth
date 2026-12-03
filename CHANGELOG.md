@@ -43,6 +43,7 @@
 * Changed the email rule condition to match verified or trusted email addresses only. *No effect on existing providers, as `trustIdpEmails` is enabled for them*
 * Changed the SAML2 client to use the first value of the email attribute only. *Only affects SAML2 providers that send multiple email addresses*
 * Changed `UserEmailInterface::searchUser` to require the client id. *Only affects own calls or implementations of `UserEmailInterface`*
+* Changed display of the password settings in the user profile and the password confirmation for users without requiring permission to read the system configuration
 
 **Removed**
 
@@ -56,6 +57,7 @@
 * Changed redirects for all flows to work with the new hosts setting and the existing unified redirect domain
 * Changed usage of Entity-ID and ACS-URL for JumpCloud and SAML2 flows to work with the new hosts setting and the existing unified redirect domain
 * Fixed connecting a provider in the user profile, when the email addresses differ
+* Fixed linking and confirming identity providers in the user profile for users without permissions on the identity provider configuration
 
 # 9.2.0
 
