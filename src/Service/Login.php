@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Heptacom\AdminOpenAuth\Service;
 
+use Doctrine\DBAL\Connection;
 use Heptacom\AdminOpenAuth\Contract\LoginInterface;
 use Heptacom\AdminOpenAuth\Database\LoginCollection;
 use Heptacom\AdminOpenAuth\Database\LoginDefinition;
@@ -16,11 +17,13 @@ use Shopware\Core\Framework\DataAbstractionLayer\Search\Filter\EqualsFilter;
 use Shopware\Core\Framework\DataAbstractionLayer\Search\Filter\MultiFilter;
 use Shopware\Core\Framework\DataAbstractionLayer\Search\Filter\NotFilter;
 use Shopware\Core\Framework\DataAbstractionLayer\Search\Filter\RangeFilter;
+use Shopware\Core\Framework\Uuid\Uuid;
 
 final class Login implements LoginInterface
 {
     public function __construct(
         private readonly EntityRepository $loginsRepository,
+        private readonly Connection $connection,
     ) {
     }
 
@@ -98,15 +101,15 @@ final class Login implements LoginInterface
             RangeFilter::GTE => (new \DateTime())->format(Defaults::STORAGE_DATE_TIME_FORMAT),
         ]));
 
-        /** @var LoginCollection $logins */
-        $logins = $this->loginsRepository->search($criteria, $context)->getEntities();
+        $login = $this->loginsRepository->search($criteria, $context)->getEntities()->first();
 
-        if ($logins->count() > 0) {
-            $deletePayload = $logins->map(fn (LoginEntity $login): array => ['id' => $login->getId()]);
-            $this->loginsRepository->delete(\array_values($deletePayload), $context);
+        if (!$login instanceof LoginEntity) {
+            return null;
         }
 
-        return $logins->first();
+        $deleted = $this->connection->delete(LoginDefinition::ENTITY_NAME, ['id' => Uuid::fromHexToBytes($login->getId())]);
+
+        return $deleted === 1 ? $login : null;
     }
 
     public function getUser(string $state, Context $context): ?string
