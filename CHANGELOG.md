@@ -60,9 +60,9 @@
 * Fixed connecting a provider in the user profile, when the email addresses differ
 * Fixed linking and confirming identity providers in the user profile for users without permissions on the identity provider configuration
 * Fixed an error message after login for non-RFC-3986-compliant values of the `redirectTo` parameter
-* Fixed the one-time token grant issuing an access token to an inactive user. Shopware 6.7.13 and later reject that token on every API request, which left the administration blank after an SSO login; the grant now refuses with `invalid_credentials` like the password grant does
-* Fixed the administration login page ignoring a failed one-time token exchange. It now shows the same notification as a failed password login and drops the `state` parameter, so a reload does not retry it
-* Fixed the SSO login always landing on the administration start page; it now opens the page the user originally requested, e.g. a deep link to an order or customer, like the password login does
+* Fixed the one-time token grant issuing an access token to an inactive user. Shopware 6.7.13 and later reject that token on every API request, which left the administration blank after an SSO login; the grant now refuses with `invalid_credentials` like the password grant does. See [Nicky Gerritsen - Let's Talk's contribution on GitHub](https://github.com/HEPTACOM/HeptacomShopwarePlatformAdminOpenAuth/pull/66)
+* Fixed the administration login page ignoring a failed one-time token exchange. It now shows the same notification as a failed password login and drops the `state` parameter, so a reload does not retry it. See [Nicky Gerritsen - Let's Talk's contribution on GitHub](https://github.com/HEPTACOM/HeptacomShopwarePlatformAdminOpenAuth/pull/66)
+* Fixed the SSO login always landing on the administration start page; it now opens the page the user originally requested, e.g. a deep link to an order or customer, like the password login does. See [Tschasmine's contribution on GitHub](https://github.com/HEPTACOM/HeptacomShopwarePlatformAdminOpenAuth/pull/67)
 * Fixed handing out a one-time token to parallel requests, so only one request receives the login
 * Fixed login failing with `Column 'refresh_token' cannot be null` when the identity provider returns no refresh token and the setting to store user access keys is enabled. See [GitHub issue #64](https://github.com/HEPTACOM/HeptacomShopwarePlatformAdminOpenAuth/issues/64)
 
