@@ -22,6 +22,8 @@ Shopware.Service('privileges')
                     'heptacom_admin_open_auth_client_rule_condition:create',
                     'heptacom_admin_open_auth_client_rule_condition:update',
                     'heptacom_admin_open_auth_client_rule_condition:delete',
+                    'user:read',
+                    'acl_role:read',
                 ],
                 dependencies: [
                     'heptacom_admin_open_auth_client.viewer',
