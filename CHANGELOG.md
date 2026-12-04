@@ -1,5 +1,70 @@
 # Unreleased
 
+# 8.2.0
+
+**Added**
+
+* Added recording of SAML2 assertions ID per client until it expires (copied from 9.3.0)
+* Added interface `\Heptacom\AdminOpenAuth\Contract\Client\RequestHostRestrictionContract` to restrict HTTP requests to allowed hosts (copied from 9.3.0)
+* Added error code `1763600001`, when a host outside of the list is tried to be used (copied from 9.3.0)
+* Added error code `1795629378`, when a one-time token is redeemed in a different browser than the one that started the login, and a notification in the administration asking to restart the login in this browser (copied from 9.3.0)
+* Added error code `1795701277` and a warning log entry, when a one-time token is redeemed on a different host than the one that started the login, and a notification in the administration with a link to the administration on that host (copied from 9.3.0)
+* Added `LoginInterface::createOneTimeToken()` to provide a separate, short-lived one-time token for each login. *Only affects own implementations of `LoginInterface`* (copied from 9.3.0)
+* Added cookie `heptacom_admin_open_auth_binding` to the admin login process (copied from 9.3.0)
+* Added a confirmation when saving a rule that makes every user an administrator (copied from 9.3.0)
+* Added a warning log entry on login whenever such a rule grants administrator rights (copied from 9.3.0)
+* Added the rule setting `unconditionalAdminAcknowledged` to the action configuration of role assignment rules. A migration sets it to `false` for all rules that are affected at update time. A rule that is new or changed to this shape without the setting is treated as not acknowledged (copied from 9.3.0)
+* Added recording of timings in password confirm dialog for potential debug sessions (copied from 9.3.0)
+* Added new APP_SECRET encrypted secret field for client configuration for complex security requirements (copied from 9.3.0)
+* Added table `heptacom_admin_open_auth_sso_refresh_token` to remember the SSO login time of refresh tokens (copied from 9.3.0)
+* Added plugin setting `maxSsoSessionLifetime` (default: 12 hours) to allow for the force of a daily re-login. *Affects all SSO logins: unless the value is changed, a new login is needed after 12 hours* (copied from 9.3.0)
+* Added setting "Additional administration hosts" (`additionalAllowedHosts`) to list further host names under which the administration may be reached (copied from 9.3.0)
+* Added provider setting `trustIdpEmails` ("Trust unconfirmed email addresses") to fine-tune the compatibility with identity providers, that do not tell whether an email address is verified (e.g. SAML2, Jira, Microsoft Entra ID). It is enabled for existing providers and disabled for new ones (copied from 9.3.0)
+* Added `User::$emailVerified`, which the OpenID Connect client fills from the `email_verified` claim (copied from 9.3.0)
+* Added error code `HEPTACOM_ADMIN_OPEN_AUTH__USER_EMAIL_LINK_NOT_ALLOWED`, when a login matches an existing user, that has to connect the provider in the user profile first (copied from 9.3.0)
+
+**Changed**
+
+* Raised the dependency constraint `onelogin/php-saml: ^4.5.0` to bump minimum version (copied from 9.3.0)
+* Changed the permission label of the SSO providers to point out, that editing them is comparable to administrator permissions (copied from 9.3.0)
+* Changed the editor permission of the SSO providers to include reading users and roles (copied from 9.3.0)
+* Raised the minimum version of dependency `mtdowling/jmespath.php: ^2.9.4` to bump minimum version (copied from 9.3.0)
+* Changed SAML2 assertion to only accept the `SAMLResponse` and `RelayState` from the POST body instead of the query string. *Only affects identity providers that send the response via GET* (copied from 9.3.0)
+* Changed Microsoft Entra OIDC to limit its own requests to `graph.microsoft.com` (copied from 9.3.0)
+* Changed Jira OAuth to limit its own requests to `api.atlassian.com` and `auth.atlassian.com` (copied from 9.3.0)
+* Limited `@odata.nextLink` pagination of the OData request rules to 10 pages (copied from 9.3.0)
+* Changed `LoginInterface::pop()` to expect the new one-time token instead of the state and to be used for login and confirmation. *Only affects own calls or implementations of `LoginInterface`* (copied from 9.3.0)
+* Changed role assignment rules that make every user an administrator to need an acknowledgement (copied from 9.3.0)
+* Added route ACL hints like the DAL checks so routes exit with a better error message (copied from 9.3.0)
+* Changed OpenID Connect logs to pass the exception as log context instead of its stack trace, so monitoring integrations can pick it up (copied from 9.3.0)
+* Changed the user matching on login to prefer the existing link of the identity to the provider. The email address is only used on the first login of an identity and only when it is verified or trusted by the provider setting. *Only affects the first login of an identity with an unconfirmed email address on providers that are not trusted* (copied from 9.3.0)
+* Changed the user matching to link administrators and users, that are already linked to an identity, only by connecting the provider in their user profile. *Only affects users who log in with another provider* (copied from 9.3.0)
+* Changed the login, that links an existing user to a provider, to keep the administrator flag and roles of the user. *Only affects the first login of an existing user through a provider* (copied from 9.3.0)
+* Changed the email rule condition to match verified or trusted email addresses only. *No effect on existing providers, as `trustIdpEmails` is enabled for them* (copied from 9.3.0)
+* Changed the SAML2 client to use the first value of the email attribute only. *Only affects SAML2 providers that send multiple email addresses* (copied from 9.3.0)
+* Changed `UserEmailInterface::searchUser` to require the client id. *Only affects own calls or implementations of `UserEmailInterface`* (copied from 9.3.0)
+* Changed display of the password settings in the user profile and the password confirmation for users without requiring permission to read the system configuration (copied from 9.3.0)
+* Changed the redirect after login to expect the same active identity provider the login was started with (copied from 9.3.0)
+
+**Removed**
+
+* Removed support for `robrichards/xmlseclibs` below 4.0.1 by adding a conflict with `robrichards/xmlseclibs: <4.0.1`. *Only affects projects that pin an older version* (copied from 9.3.0)
+
+**Fixed**
+
+* Changed rule conditions on attributes with multiple values (SAML2 role, e-mail addresses, Microsoft Entra ID groups): `!=` now matches when none of the values is in the list, `=` matches when at least one value is in the list. *Only affects rules that use `!=` on these attributes* (copied from 9.3.0)
+* Fixed login with an identity provider response lacking a user identifier or a valid e-mail address to ensure Shopware will receive an e-mail address (copied from 9.3.0)
+* Changed SAML2 provider setting `requestedAuthnContext` for complex identity providers (copied from 9.3.0)
+* Changed redirects for all flows to work with the new hosts setting and the existing unified redirect domain (copied from 9.3.0)
+* Changed usage of Entity-ID and ACS-URL for JumpCloud and SAML2 flows to work with the new hosts setting and the existing unified redirect domain (copied from 9.3.0)
+* Fixed connecting a provider in the user profile, when the email addresses differ (copied from 9.3.0)
+* Fixed linking and confirming identity providers in the user profile for users without permissions on the identity provider configuration (copied from 9.3.0)
+* Fixed an error message after login for non-RFC-3986-compliant values of the `redirectTo` parameter (copied from 9.3.0)
+* Fixed the one-time token grant issuing an access token to an inactive user. The grant now refuses with `invalid_credentials` like the password grant does. See [Nicky Gerritsen - Let's Talk's contribution on GitHub](https://github.com/HEPTACOM/HeptacomShopwarePlatformAdminOpenAuth/pull/66) (copied from 9.3.0)
+* Fixed the administration login page ignoring a failed one-time token exchange. It now shows the same notification as a failed password login and drops the `state` parameter, so a reload does not retry it. See [Nicky Gerritsen - Let's Talk's contribution on GitHub](https://github.com/HEPTACOM/HeptacomShopwarePlatformAdminOpenAuth/pull/66) (copied from 9.3.0)
+* Fixed the SSO login always landing on the administration start page; it now opens the page the user originally requested, e.g. a deep link to an order or customer, like the password login does. See [Tschasmine's contribution on GitHub](https://github.com/HEPTACOM/HeptacomShopwarePlatformAdminOpenAuth/pull/67) (copied from 9.3.0)
+* Fixed handing out a one-time token to parallel requests, so only one request receives the login (copied from 9.3.0)
+
 # 8.1.1
 
 **Fixed**
