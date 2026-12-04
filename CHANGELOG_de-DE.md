@@ -21,6 +21,8 @@
 **Geändert**
 
 * Abhängigkeit `onelogin/php-saml: ^4.5.0` angehoben auf aktuellere Version
+* Bezeichnung der Berechtigung für SSO-Provider weist nun darauf hin, dass das Bearbeiten mit Administratorrechten vergleichbar ist
+* Bearbeiten-Berechtigung für SSO-Provider enthält nun das Lesen von Benutzern und Rollen
 * Abhängigkeit `mtdowling/jmespath.php: ^2.9.4` angehoben auf aktuellere Version
 * SAML2 Anfragen akzeptieren die Parameter `SAMLResponse` und `RelayState` nur vom Request Body statt der Queryparametern
 * Microsoft Entra OIDC geändert um eigene Anfragen auf `graph.microsoft.com` zu beschränken

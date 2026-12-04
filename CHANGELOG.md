@@ -21,6 +21,8 @@
 **Changed**
 
 * Raised the dependency constraint `onelogin/php-saml: ^4.5.0` to bump minimum version
+* Changed the permission label of the SSO providers to point out, that editing them is comparable to administrator permissions
+* Changed the editor permission of the SSO providers to include reading users and roles
 * Raised the minimum version of dependency `mtdowling/jmespath.php: ^2.9.4` to bump minimum version
 * Changed SAML2 assertion to only accept the `SAMLResponse` and `RelayState` from the POST body instead of the query string
 * Changed Microsoft Entra OIDC to limit its own requests to `graph.microsoft.com`
