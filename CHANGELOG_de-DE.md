@@ -31,6 +31,7 @@
 * Routendefinitionen mit ACL Hinweisen versehen wie das DAL bereits geprüft hätte für eine klare Fehlermeldung
 * Profileinsicht angepasst an den Shopwarestandard bezüglich verknüpfte Loginanbieter und Loginstatus
 * Import von Benutzerbildern kompatibel gemacht mit `RequestHostRestrictionContract`
+* OpenID-Connect-Logs übergeben nun die Exception als Log-Kontext statt ihres Stacktraces, damit Monitoring-Integrationen sie auswerten können
 
 **Entfernt**
 
