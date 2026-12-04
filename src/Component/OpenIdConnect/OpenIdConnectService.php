@@ -71,7 +71,7 @@ class OpenIdConnectService
             return $user;
         } catch (ClientExceptionInterface $e) {
             $message = \sprintf('Could not retrieve user info: %s', $e->getMessage());
-            $this->logger->error($message, $e->getTrace());
+            $this->logger->error($message, ['exception' => $e]);
 
             throw new OpenIdConnectException($message);
         }
@@ -124,7 +124,7 @@ class OpenIdConnectService
             return $tokenResponse;
         } catch (ClientExceptionInterface $e) {
             $message = \sprintf('Could not retrieve access token: %s', $e->getMessage());
-            $this->logger->error($message, $e->getTrace());
+            $this->logger->error($message, ['exception' => $e]);
 
             throw new OpenIdConnectException($message);
         }
@@ -169,7 +169,7 @@ class OpenIdConnectService
                     $openIdConnectDiscoveryDocument,
                     $e->getMessage()
                 );
-                $this->logger->warning($message, $e->getTrace());
+                $this->logger->warning($message, ['exception' => $e]);
 
                 return false;
             }
