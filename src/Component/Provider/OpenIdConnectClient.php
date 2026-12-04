@@ -85,7 +85,11 @@ final class OpenIdConnectClient extends ClientContract implements StandaloneClie
         $result->displayName = $name;
 
         if ($this->openIdConnectService->getConfig()->isFetchPicture()) {
-            $result->picture = $this->getInnerClient()->getUserPicture($user->getPicture(), $token);
+            $pictureHost = \parse_url((string) $user->getPicture(), \PHP_URL_HOST);
+
+            if (\is_string($pictureHost) && \in_array(\mb_strtolower($pictureHost), \array_map('mb_strtolower', $this->getAllowedRequestHosts()), true)) {
+                $result->picture = $this->getInnerClient()->getUserPicture($user->getPicture(), $token);
+            }
         }
 
         $result->primaryEmail = $user->getEmail() ?? '';

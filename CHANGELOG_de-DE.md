@@ -30,6 +30,7 @@
 * Beim Speichern einer Regel, die jeden Benutzer zum Administrator macht, muss dies nun bestätigt werden.
 * Routendefinitionen mit ACL Hinweisen versehen wie das DAL bereits geprüft hätte für eine klare Fehlermeldung
 * Profileinsicht angepasst an den Shopwarestandard bezüglich verknüpfte Loginanbieter und Loginstatus
+* Import von Benutzerbildern kompatibel gemacht mit `RequestHostRestrictionContract`
 
 **Entfernt**
 

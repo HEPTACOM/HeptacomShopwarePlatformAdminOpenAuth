@@ -30,6 +30,7 @@
 * Changed role assignment rules that make every user an administrator to need an acknowledgement
 * Added route ACL hints like the DAL checks so routes exit with a better error message
 * Changed integration of user profile to match Shopware decision on linked clients
+* Changed the import of user pictures to be compatible with `RequestHostRestrictionContract`
 
 **Removed**
 
