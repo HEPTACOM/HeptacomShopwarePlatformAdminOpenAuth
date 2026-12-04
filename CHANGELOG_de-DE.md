@@ -44,6 +44,7 @@
 * Der SAML2-Client verwendet nur noch den ersten Wert des E-Mail-Attributs. *Betrifft nur SAML2-Provider, die mehrere E-Mail-Adressen senden*
 * `UserEmailInterface::searchUser` erwartet nun die Client-ID. *Betrifft nur eigene Aufrufe oder Implementierungen von `UserEmailInterface`*
 * Anzeige der Passworteinstellungen im Benutzerprofil und der Passwortbestätigung für Benutzer ohne Leseberechtigung auf die Systemkonfiguration ermöglicht
+* Weiterleitung nach dem Login erwartet nun denselben aktiven Identity Provider, mit dem der Login gestartet wurde
 
 **Entfernt**
 
@@ -58,6 +59,7 @@
 * Nutzung von Entity-ID und ACS-URL für JumpCloud- und SAML2-Flows auf die neue Host-Einstellung und bestehende einheitliche Redirect-Domain angepasst
 * Verbinden eines Providers im Benutzerprofil bei abweichenden E-Mail-Adressen behoben
 * Verknüpfen und Bestätigen von Identity Providern im Benutzerprofil für Benutzer ohne Berechtigungen auf die Identity-Provider-Konfiguration behoben
+* Fehlermeldung nach dem Login bei nicht-RFC-3986-konformen Werten des Parameters `redirectTo` behoben
 
 # 9.2.0
 
