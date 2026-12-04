@@ -64,6 +64,7 @@
 * Die Login-Seite der Administration ignorierte einen fehlgeschlagenen One-Time-Token-Austausch. Sie zeigt nun dieselbe Benachrichtigung wie ein fehlgeschlagener Passwort-Login an und entfernt den `state`-Parameter, damit ein Neuladen den Austausch nicht wiederholt
 * Die SSO-Anmeldung landet nicht mehr immer auf der Startseite der Administration, sondern öffnet wie die Passwort-Anmeldung die ursprünglich aufgerufene Seite, z. B. einen direkten Link auf eine Bestellung oder einen Kunden
 * Ausgabe eines One-Time-Tokens bei parallelen Anfragen behoben, sodass nur eine Anfrage den Login erhält
+* Login behoben, der mit `Column 'refresh_token' cannot be null` fehlschlug, wenn der Identity Provider kein Refresh-Token liefert und die Einstellung zum Speichern der Benutzer-Zugriffsschlüssel aktiv ist. Siehe [GitHub-Issue #64](https://github.com/HEPTACOM/HeptacomShopwarePlatformAdminOpenAuth/issues/64)
 
 # 9.2.0
 

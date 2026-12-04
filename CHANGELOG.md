@@ -64,6 +64,7 @@
 * Fixed the administration login page ignoring a failed one-time token exchange. It now shows the same notification as a failed password login and drops the `state` parameter, so a reload does not retry it
 * Fixed the SSO login always landing on the administration start page; it now opens the page the user originally requested, e.g. a deep link to an order or customer, like the password login does
 * Fixed handing out a one-time token to parallel requests, so only one request receives the login
+* Fixed login failing with `Column 'refresh_token' cannot be null` when the identity provider returns no refresh token and the setting to store user access keys is enabled. See [GitHub issue #64](https://github.com/HEPTACOM/HeptacomShopwarePlatformAdminOpenAuth/issues/64)
 
 # 9.2.0
 

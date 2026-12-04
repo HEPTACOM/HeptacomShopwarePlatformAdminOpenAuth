@@ -51,14 +51,19 @@ final readonly class UserToken implements UserTokenInterface
         }
 
         $id = Uuid::randomHex();
-        $this->userTokensRepository->create([[
+        $payload = [
             'id' => $id,
             'userId' => $userId,
-            'refreshToken' => $token->refreshToken,
             'accessToken' => $token->accessToken,
             'expiresAt' => $token->expiresAt,
             'clientId' => $clientId,
-        ]], $context);
+        ];
+
+        if ($token->refreshToken !== null) {
+            $payload['refreshToken'] = $token->refreshToken;
+        }
+
+        $this->userTokensRepository->create([$payload], $context);
 
         return $id;
     }
