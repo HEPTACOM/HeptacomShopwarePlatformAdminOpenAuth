@@ -16,6 +16,7 @@ use Nyholm\Psr7\Factory\Psr17Factory;
 use Shopware\Core\Framework\Context;
 use Shopware\Core\Framework\DataAbstractionLayer\EntityRepository;
 use Shopware\Core\Framework\DataAbstractionLayer\Search\Criteria;
+use Shopware\Core\Framework\DataAbstractionLayer\Search\Filter\EqualsFilter;
 use Shopware\Core\Framework\DataAbstractionLayer\Search\Sorting\FieldSorting;
 use Shopware\Core\Framework\Struct\ArrayStruct;
 use Symfony\Bridge\PsrHttpMessage\Factory\PsrHttpFactory;
@@ -54,6 +55,7 @@ final class ClientRedirectRoute extends AbstractController
         $psrHttpFactory = new PsrHttpFactory($psr17Factory, $psr17Factory, $psr17Factory, $psr17Factory);
 
         $clientCriteria = new Criteria([$clientId]);
+        $clientCriteria->addFilter(new EqualsFilter('active', true));
         $clientCriteria->getAssociation('rules')->addSorting(new FieldSorting('position', FieldSorting::ASCENDING));
         $clientCriteria->addAssociation('rules.aclRoles');
         /** @var ClientEntity|null $client */
@@ -76,7 +78,7 @@ final class ClientRedirectRoute extends AbstractController
         $requestState = (string) ($requestStateExtension?->offsetGet('requestState') ?? '');
         $login = $this->stateResolver->getLogin($requestState, $context);
 
-        if ($login === null || $login->oneTimeTokenHash !== null) {
+        if ($login === null || $login->oneTimeTokenHash !== null || $login->clientId !== $client->getId()) {
             throw new RedirectReceiveInvalidStateException($requestState);
         }
 
@@ -104,7 +106,7 @@ final class ClientRedirectRoute extends AbstractController
                 'query' => '',
                 'fragment' => '',
             ],
-            ...\parse_url($targetUrl),
+            ...(\parse_url($targetUrl) ?: []),
         ];
 
         $targetUrl = '';
