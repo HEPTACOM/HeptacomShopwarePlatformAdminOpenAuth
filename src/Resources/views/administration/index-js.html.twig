@@ -184,10 +184,6 @@
             redirectHandler();
         }
 
-        function getTokenErrors(error) {
-            return error?.response?.data?.errors ?? [];
-        }
-
         function getOrigin(value) {
             try {
                 const url = new URL(value);
@@ -196,48 +192,6 @@
             } catch (e) {
                 return null;
             }
-        }
-
-        /**
-         * Shows a notification for one-time token errors the user can act on and returns whether one was shown.
-         */
-        function notifyTokenError(error) {
-            const errors = getTokenErrors(error);
-            const differentHostError = errors.find((item) => String(item?.code) === '{{ constant('Heptacom\\AdminOpenAuth\\Component\\OpenAuth\\OneTimeTokenGrant::ERROR_CODE_DIFFERENT_HOST') }}');
-
-            if (differentHostError) {
-                const origin = getOrigin(differentHostError.detail);
-
-                if (origin !== null) {
-                    const adminUrl = origin + window.location.pathname + '#/login';
-
-                    Shopware.Store.get('notification').createNotification({
-                        variant: 'error',
-                        title: Shopware.Snippet.tc('global.default.error'),
-                        message: Shopware.Snippet.tc('heptacom-admin-open-auth.login.differentHost', { origin }),
-                        actions: [{
-                            label: Shopware.Snippet.tc('heptacom-admin-open-auth.login.openOnOrigin', { origin }),
-                            method: () => {
-                                window.location.href = adminUrl;
-                            },
-                        }],
-                    });
-
-                    return true;
-                }
-            }
-
-            if (errors.some((item) => String(item?.code) === '{{ constant('Heptacom\\AdminOpenAuth\\Component\\OpenAuth\\OneTimeTokenGrant::ERROR_CODE_DIFFERENT_BROWSER') }}')) {
-                Shopware.Store.get('notification').createNotification({
-                    variant: 'error',
-                    title: Shopware.Snippet.tc('global.default.error'),
-                    message: Shopware.Snippet.tc('heptacom-admin-open-auth.login.differentBrowser'),
-                });
-
-                return true;
-            }
-
-            return false;
         }
 
         const LOGIN_ERROR_SNIPPETS = {
@@ -252,28 +206,60 @@
             10: 'messageInvalidCredentials',
         };
 
+        /**
+         * Returns the message and optional actions of the notification for a failed one-time token exchange.
+         */
+        function getLoginFailureNotification(error) {
+            const apiError = error?.response?.data?.errors?.[0];
+            const code = String(apiError?.code);
+
+            if (code === '{{ constant('Heptacom\\AdminOpenAuth\\Component\\OpenAuth\\OneTimeTokenGrant::ERROR_CODE_DIFFERENT_HOST') }}') {
+                const origin = getOrigin(apiError.detail);
+
+                if (origin !== null) {
+                    const adminUrl = origin + window.location.pathname + '#/login';
+
+                    return {
+                        message: Shopware.Snippet?.tc('heptacom-admin-open-auth.login.differentHost', { origin }),
+                        actions: [{
+                            label: Shopware.Snippet?.tc('heptacom-admin-open-auth.login.openOnOrigin', { origin }),
+                            method: () => {
+                                window.location.href = adminUrl;
+                            },
+                        }],
+                    };
+                }
+            }
+
+            if (code === '{{ constant('Heptacom\\AdminOpenAuth\\Component\\OpenAuth\\OneTimeTokenGrant::ERROR_CODE_DIFFERENT_BROWSER') }}') {
+                return {
+                    message: Shopware.Snippet?.tc('heptacom-admin-open-auth.login.differentBrowser'),
+                };
+            }
+
+            const snippet = LOGIN_ERROR_SNIPPETS[parseInt(code, 10)];
+
+            // same wording as a failed password login; the server text is only a fallback
+            return {
+                message: (snippet && Shopware.Snippet?.tc(`sw-login.index.${snippet}`))
+                    || apiError?.detail || apiError?.title || error?.message || 'Unknown error',
+            };
+        }
+
         function handleLoginFailure(error) {
             // the one-time token is spent, so a reload must not retry the exchange
             const url = new URL(window.location.href);
             url.searchParams.delete('state');
             window.history.replaceState(window.history.state, '', url);
 
-            if (notifyTokenError(error)) {
-                return;
-            }
+            const notification = getLoginFailureNotification(error);
 
-            const apiError = error?.response?.data?.errors?.[0];
-            const snippet = LOGIN_ERROR_SNIPPETS[parseInt(apiError?.code, 10)];
-            // same wording as a failed password login; the server text is only a fallback
-            const message = (snippet && Shopware.Snippet?.tc(`sw-login.index.${snippet}`))
-                || apiError?.detail || apiError?.title || error?.message || 'Unknown error';
-
-            console.error(new SsoError(`Login failed: ${message}`));
+            console.error(new SsoError(`Login failed: ${notification.message}`));
 
             Shopware.Store.get('notification').createNotification({
                 variant: 'error',
                 title: Shopware.Snippet?.tc('global.default.error') ?? 'Error',
-                message,
+                ...notification,
             });
         }
 
