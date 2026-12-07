@@ -1,5 +1,65 @@
 # Unreleased
 
+**Hinzugefügt**
+
+* Mitschnitt der Assertion-ID je Client bis zum Ablauf der SAML-Anfrage hinzugefügt (Übernahme aus Version 9.3.0)
+* Interface `\Heptacom\AdminOpenAuth\Contract\Client\RequestHostRestrictionContract` hinzugefügt, um HTTP-Anfragen an bestimmte Hosts einzuschränken (Übernahme aus Version 9.3.0)
+* Fehlercode `1763600001` hinzugefügt, wenn ein Host außerhalb der Liste genutzt werden würde (Übernahme aus Version 9.3.0)
+* Fehlercode `1795629378` hinzugefügt, wenn ein One-Time-Token in einem anderen Browser eingelöst wird als dem, der den Login gestartet hat, sowie eine Benachrichtigung in der Administration, die Anmeldung in diesem Browser neu zu starten (Übernahme aus Version 9.3.0)
+* Fehlercode `1795701277` und Warnung im Log hinzugefügt, wenn ein One-Time-Token auf einem anderen Host eingelöst wird als dem, auf dem der Login gestartet wurde, sowie eine Benachrichtigung in der Administration mit einem Link zur Administration auf diesem Host (Übernahme aus Version 9.3.0)
+* `LoginInterface::createOneTimeToken()` hinzugefügt, um ein separates, kurzlebiges One-Time-Token für den Login nutzen zu können. *Betrifft nur eigene Implementierungen von `LoginInterface`* (Übernahme aus Version 9.3.0)
+* Cookie `heptacom_admin_open_auth_binding` (`HttpOnly`, `SameSite=Lax`, `Secure` bei HTTPS) hinzugefügt (Übernahme aus Version 9.3.0)
+* Mitschnitt des zeitlichen Ablaufs des Passwortbestätigungsablaufs für mögliche Fehleranalyse hinzugefügt (Übernahme aus Version 9.3.0)
+* Neues Feld für Zugangsdaten an Clients hinzugefügt, um Geheimnisse mit dem APP_SECRET verschlüsselt abspeichern zu können (Übernahme aus Version 9.3.0)
+* Tabelle `heptacom_admin_open_auth_sso_refresh_token` hinzugefügt, um den SSO-Anmeldezeitpunkt von Refresh-Tokens zu speichern (Übernahme aus Version 9.3.0)
+* Plugin-Einstellung `maxSsoSessionLifetime` (Standard: 12 Stunden) hinzugefügt, um das Erzwingen einer täglichen Neuanmeldung zu ermöglichen. *Betrifft alle SSO-Anmeldungen: Ohne Anpassung des Werts ist nach 12 Stunden eine Neuanmeldung nötig* (Übernahme aus Version 9.3.0)
+* Einstellung „Zusätzliche Administrations-Hosts“ (`additionalAllowedHosts`) hinzugefügt, um weitere Hostnamen aufzuführen, unter denen die Administration erreichbar ist (Übernahme aus Version 9.3.0)
+* Provider-Einstellung `trustIdpEmails` („Unbestätigten E-Mail-Adressen vertrauen“) hinzugefügt, um die Kompatibilität mit Identity-Providern feiner einzustellen, die nicht angeben, ob eine E-Mail-Adresse verifiziert ist (z. B. SAML2, Jira, Microsoft Entra ID). Sie ist für bestehende Provider aktiviert und für neue deaktiviert (Übernahme aus Version 9.3.0)
+* `User::$emailVerified` hinzugefügt, das der OpenID-Connect-Client aus dem Claim `email_verified` befüllt (Übernahme aus Version 9.3.0)
+* Fehlercode `HEPTACOM_ADMIN_OPEN_AUTH__USER_EMAIL_LINK_NOT_ALLOWED` hinzugefügt, wenn ein Login auf einen bestehenden Benutzer trifft, der den Provider zuerst im Benutzerprofil verbinden muss (Übernahme aus Version 9.3.0)
+
+**Geändert**
+
+* Abhängigkeit `onelogin/php-saml: ^4.5.0` angehoben auf aktuellere Version (Übernahme aus Version 9.3.0)
+* Bezeichnung der Berechtigung für SSO-Provider weist nun darauf hin, dass das Bearbeiten mit Administratorrechten vergleichbar ist (Übernahme aus Version 9.3.0)
+* Bearbeiten-Berechtigung für SSO-Provider enthält nun das Lesen von Benutzern und Rollen (Übernahme aus Version 9.3.0)
+* Abhängigkeit `mtdowling/jmespath.php: ^2.9.4` angehoben auf aktuellere Version (Übernahme aus Version 9.3.0)
+* SAML2-Anfragen akzeptieren die Parameter `SAMLResponse` und `RelayState` nur vom Request-Body statt der Query-Parameter. *Betrifft nur Identity-Provider, die die Antwort per GET senden* (Übernahme aus Version 9.3.0)
+* Microsoft Entra OIDC geändert, um eigene Anfragen auf `graph.microsoft.com` zu beschränken (Übernahme aus Version 9.3.0)
+* Jira OAuth geändert, um eigene Anfragen auf `api.atlassian.com` und `auth.atlassian.com` zu beschränken (Übernahme aus Version 9.3.0)
+* Die `@odata.nextLink`-Paginierung der OData-Request-Regeln ist auf 10 Seiten begrenzt (Übernahme aus Version 9.3.0)
+* `LoginInterface::pop()` erwartet nun das neue One-Time-Token statt des States und ist für Login und Bestätigung integriert. *Betrifft nur eigene Aufrufe oder Implementierungen von `LoginInterface`* (Übernahme aus Version 9.3.0)
+* Routendefinitionen mit ACL-Hinweisen versehen wie das DAL bereits geprüft hätte für eine klare Fehlermeldung (Übernahme aus Version 9.3.0)
+* OpenID-Connect-Logs übergeben nun die Exception als Log-Kontext statt ihres Stacktraces, damit Monitoring-Integrationen sie auswerten können (Übernahme aus Version 9.3.0)
+* Benutzerzuordnung beim Login bevorzugt nun die bestehende Verknüpfung der Identität mit dem Provider. Die E-Mail-Adresse wird nur bei der ersten Anmeldung einer Identität verwendet und nur, wenn sie verifiziert ist oder ihr über die Provider-Einstellung vertraut wird. *Betrifft nur die erste Anmeldung einer Identität mit unbestätigter E-Mail-Adresse bei Providern, denen nicht vertraut wird* (Übernahme aus Version 9.3.0)
+* Administratoren und Benutzer, die bereits mit einer Identität verknüpft sind, werden nur noch über das Verbinden des Providers im Benutzerprofil verknüpft. *Betrifft nur Benutzer, die sich mit einem weiteren Provider anmelden* (Übernahme aus Version 9.3.0)
+* Beim Login, der einen bestehenden Benutzer mit einem Provider verknüpft, bleiben Administrator-Kennzeichen und Rollen des Benutzers erhalten. *Betrifft nur die erste Anmeldung eines bestehenden Benutzers über einen Provider* (Übernahme aus Version 9.3.0)
+* Die Regelbedingung E-Mail-Adresse trifft nur noch auf verifizierte oder vertraute E-Mail-Adressen zu. *Für bestehende Provider ohne Auswirkung, da `trustIdpEmails` dort aktiviert ist* (Übernahme aus Version 9.3.0)
+* Der SAML2-Client verwendet nur noch den ersten Wert des E-Mail-Attributs. *Betrifft nur SAML2-Provider, die mehrere E-Mail-Adressen senden* (Übernahme aus Version 9.3.0)
+* `UserEmailInterface::searchUser` erwartet nun die Client-ID. *Betrifft nur eigene Aufrufe oder Implementierungen von `UserEmailInterface`* (Übernahme aus Version 9.3.0)
+* Anzeige der Passworteinstellungen im Benutzerprofil und der Passwortbestätigung für Benutzer ohne Leseberechtigung auf die Systemkonfiguration ermöglicht (Übernahme aus Version 9.3.0)
+* Weiterleitung nach dem Login erwartet nun denselben aktiven Identity Provider, mit dem der Login gestartet wurde (Übernahme aus Version 9.3.0)
+
+**Entfernt**
+
+* Unterstützung für `robrichards/xmlseclibs` unter 4.0.1 durch Konflikt mit `robrichards/xmlseclibs: <4.0.1` entfernt. *Betrifft nur Projekte, die eine ältere Version festschreiben* (Übernahme aus Version 9.3.0)
+
+**Behoben**
+
+* Unvollständige Implementierung in `\Heptacom\AdminOpenAuth\Exception\UserMismatchException` behoben (GitHub Issue #33) (Übernahme aus Version 8.0.0)
+* Regelbedingungen auf Attributen mit mehreren Werten (SAML2-Rolle, E-Mail-Adressen, Microsoft-Entra-ID-Gruppen) geändert: `!=` trifft nun zu, wenn keiner der Werte in der Liste ist, `=` trifft zu, wenn mindestens ein Wert in der Liste ist. *Betrifft nur Regeln, die `!=` auf diesen Attributen nutzen* (Übernahme aus Version 9.3.0)
+* Login mit einer Identity-Provider-Antwort ohne Benutzerkennung oder gültige E-Mail-Adresse behoben, damit Shopware eine E-Mail-Adresse im E-Mail-Feld zugesichert wird (Übernahme aus Version 9.3.0)
+* SAML2-Provider-Einstellung `requestedAuthnContext` für komplexe Identity-Provider angepasst (Übernahme aus Version 9.3.0)
+* Weiterleitung für alle Flows auf die neue Host-Einstellung angepasst (Übernahme aus Version 9.3.0)
+* Nutzung von Entity-ID und ACS-URL für JumpCloud- und SAML2-Flows auf die neue Host-Einstellung angepasst (Übernahme aus Version 9.3.0)
+* Verbinden eines Providers im Benutzerprofil bei abweichenden E-Mail-Adressen behoben (Übernahme aus Version 9.3.0)
+* Verknüpfen und Bestätigen von Identity Providern im Benutzerprofil für Benutzer ohne Berechtigungen auf die Identity-Provider-Konfiguration behoben (Übernahme aus Version 9.3.0)
+* Fehlermeldung nach dem Login bei nicht-RFC-3986-konformen Werten des Parameters `redirectTo` behoben (Übernahme aus Version 9.3.0)
+* Der One-Time-Token-Grant stellte auch für inaktive Benutzer ein Access-Token aus. Der Grant lehnt nun wie der Passwort-Grant mit `invalid_credentials` ab. Siehe [Nicky Gerritsen - Let's Talk's Beitrag auf GitHub](https://github.com/HEPTACOM/HeptacomShopwarePlatformAdminOpenAuth/pull/66) (Übernahme aus Version 9.3.0)
+* Die Login-Seite der Administration ignorierte einen fehlgeschlagenen One-Time-Token-Austausch. Sie zeigt nun dieselbe Benachrichtigung wie ein fehlgeschlagener Passwort-Login an und entfernt den `state`-Parameter, damit ein Neuladen den Austausch nicht wiederholt. Siehe [Nicky Gerritsen - Let's Talk's Beitrag auf GitHub](https://github.com/HEPTACOM/HeptacomShopwarePlatformAdminOpenAuth/pull/66) (Übernahme aus Version 9.3.0)
+* Die SSO-Anmeldung landet nicht mehr immer auf der Startseite der Administration, sondern öffnet wie die Passwort-Anmeldung die ursprünglich aufgerufene Seite, z. B. einen direkten Link auf eine Bestellung oder einen Kunden. Siehe [Tschasmine's Beitrag auf GitHub](https://github.com/HEPTACOM/HeptacomShopwarePlatformAdminOpenAuth/pull/67) (Übernahme aus Version 9.3.0)
+* Ausgabe eines One-Time-Tokens bei parallelen Anfragen behoben, sodass nur eine Anfrage den Login erhält (Übernahme aus Version 9.3.0)
+
 # 6.0.6
 
 **Behoben**
