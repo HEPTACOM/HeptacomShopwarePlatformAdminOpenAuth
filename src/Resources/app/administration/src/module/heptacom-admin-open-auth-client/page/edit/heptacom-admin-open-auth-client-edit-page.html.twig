@@ -56,7 +56,7 @@
             <sw-button-process
                 :disabled="isLoading"
                 :isLoading="isLoading"
-                @click.prevent="saveItem"
+                @click.prevent="onSaveClicked"
                 v-model:value="isSaveSuccessful"
                 variant="primary"
             >
@@ -69,6 +69,25 @@
         {% block heptacom_admin_open_auth_client_edit_page_content %}
         <template #content>
             <sw-card-view>
+                {% block heptacom_admin_open_auth_client_edit_page_content_unconditional_admin_warning %}
+                <mt-banner
+                    v-if="clientUnconditionalAdminRuleIds.length > 0"
+                    variant="critical"
+                    :title="$t('heptacom-admin-open-auth-client.unconditionalAdmin.title')"
+                >
+                    {{ $t('heptacom-admin-open-auth-client.unconditionalAdmin.warning') }}
+                    <div style="margin-top: 12px;">
+                        <mt-button
+                            size="small"
+                            variant="secondary"
+                            @click="onAcknowledgeClicked"
+                        >
+                            {{ $t('heptacom-admin-open-auth-client.unconditionalAdmin.acknowledge') }}
+                        </mt-button>
+                    </div>
+                </mt-banner>
+                {% endblock %}
+
                 {% block heptacom_admin_open_auth_client_edit_page_content_base_settings %}
                 <mt-card
                     :isLoading="isLoading"
@@ -115,6 +134,14 @@
                             :label="$t('heptacom-admin-open-auth-client.pages.edit.fields.keepUserUpdated')"
                             :helpText="$t('heptacom-admin-open-auth-client.pages.edit.fields.keepUserUpdatedHelpText')"
                             v-model="item.keepUserUpdated"
+                        ></mt-switch>
+                        {% endblock %}
+                        {% block heptacom_admin_open_auth_client_edit_page_content_base_settings_inner_trust_idp_emails %}
+                        <mt-switch
+                            :disabled="!item.active"
+                            :label="$t('heptacom-admin-open-auth-client.pages.edit.fields.trustIdpEmails')"
+                            :helpText="$t('heptacom-admin-open-auth-client.pages.edit.fields.trustIdpEmailsHelpText')"
+                            v-model="item.trustIdpEmails"
                         ></mt-switch>
                         {% endblock %}
                         {% block heptacom_admin_open_auth_client_edit_page_content_base_settings_inner_redirect_uri %}
@@ -200,6 +227,35 @@
                 ></component>
                 {% endblock %}
             </sw-card-view>
+            {% block heptacom_admin_open_auth_client_edit_page_content_modal_unconditional_admin %}
+            <sw-modal
+                v-if="showUnconditionalAdminModal"
+                :title="$t('heptacom-admin-open-auth-client.unconditionalAdmin.modal.title')"
+                @modal-close="showUnconditionalAdminModal = false"
+                variant="small"
+            >
+                <p>
+                    {{ $t('heptacom-admin-open-auth-client.unconditionalAdmin.modal.explanation') }}
+                </p>
+
+                <template #modal-footer>
+                    <mt-button
+                        size="small"
+                        @click="showUnconditionalAdminModal = false"
+                        variant="secondary"
+                    >
+                        {{ $t('heptacom-admin-open-auth-client.unconditionalAdmin.modal.cancel') }}
+                    </mt-button>
+                    <mt-button
+                        size="small"
+                        variant="critical"
+                        @click="onConfirmUnconditionalAdmin"
+                    >
+                        {{ $t('heptacom-admin-open-auth-client.unconditionalAdmin.modal.confirm') }}
+                    </mt-button>
+                </template>
+            </sw-modal>
+            {% endblock %}
             {% block heptacom_admin_open_auth_client_edit_page_content_modal_delete %}
             <sw-modal
                 v-if="showDeleteModal"

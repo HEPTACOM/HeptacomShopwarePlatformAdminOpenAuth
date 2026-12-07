@@ -1,8 +1,22 @@
 import './heptacom-admin-open-auth-user-confirm-login.scss';
 import template from './heptacom-admin-open-auth-user-confirm-login.html.twig';
 
-const { Component, Context } = Shopware;
+const { Component, Context, Mixin } = Shopware;
 const confirmStateKey = 'HeptacomAdminOpenAuthConfirmState';
+// keep in sync with \Heptacom\AdminOpenAuth\Component\OpenAuth\OneTimeTokenGrant::ERROR_CODE_DIFFERENT_BROWSER
+const differentBrowserErrorCode = '1795629378';
+// keep in sync with \Heptacom\AdminOpenAuth\Component\OpenAuth\OneTimeTokenGrant::ERROR_CODE_DIFFERENT_HOST
+const differentHostErrorCode = '1795701277';
+
+function getOrigin(value) {
+    try {
+        const url = new URL(value);
+
+        return ['http:', 'https:'].includes(url.protocol) ? url.origin : null;
+    } catch (e) {
+        return null;
+    }
+}
 
 export default {
     template,
@@ -10,6 +24,10 @@ export default {
     inject: [
         'loginService',
         'repositoryFactory',
+    ],
+
+    mixins: [
+        Mixin.getByName('notification'),
     ],
 
     props: {
@@ -176,6 +194,36 @@ export default {
                 this.loginService.setBearerAuthentication(authObject);
 
                 this.$emit('confirm', context);
+            }).catch((error) => {
+                const errors = error?.response?.data?.errors ?? [];
+                const differentHostError = errors.find((item) => String(item?.code) === differentHostErrorCode);
+                const origin = differentHostError ? getOrigin(differentHostError.detail) : null;
+
+                if (origin !== null) {
+                    const adminUrl = origin + window.location.pathname + '#/login';
+
+                    this.createNotificationError({
+                        message: this.$t('heptacom-admin-open-auth.login.differentHost', { origin }),
+                        actions: [{
+                            label: this.$t('heptacom-admin-open-auth.login.openOnOrigin', { origin }),
+                            method: () => {
+                                window.location.href = adminUrl;
+                            },
+                        }],
+                    });
+
+                    return;
+                }
+
+                if (errors.some((item) => String(item?.code) === differentBrowserErrorCode)) {
+                    this.createNotificationError({
+                        message: this.$tc('heptacom-admin-open-auth.login.differentBrowser'),
+                    });
+
+                    return;
+                }
+
+                throw error;
             });
         }
     }

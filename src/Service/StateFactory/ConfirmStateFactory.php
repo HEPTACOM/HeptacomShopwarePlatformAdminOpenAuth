@@ -8,11 +8,11 @@ use Heptacom\AdminOpenAuth\Contract\ClientFeatureCheckerInterface;
 use Heptacom\AdminOpenAuth\Contract\StateFactory\ConfirmStateFactoryInterface;
 use Heptacom\AdminOpenAuth\Database\LoginCollection;
 use Heptacom\AdminOpenAuth\Exception\LoadClientException;
+use Heptacom\AdminOpenAuth\Service\LoginBrowserBinding;
+use Heptacom\AdminOpenAuth\Service\TrustedUrlService;
 use Shopware\Core\Framework\Context;
 use Shopware\Core\Framework\DataAbstractionLayer\EntityRepository;
 use Shopware\Core\Framework\Uuid\Uuid;
-use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
-use Symfony\Component\Routing\RouterInterface;
 
 final readonly class ConfirmStateFactory implements ConfirmStateFactoryInterface
 {
@@ -21,8 +21,9 @@ final readonly class ConfirmStateFactory implements ConfirmStateFactoryInterface
      */
     public function __construct(
         private EntityRepository $loginsRepository,
-        private RouterInterface $router,
+        private TrustedUrlService $trustedUrlService,
         private ClientFeatureCheckerInterface $clientFeatureChecker,
+        private LoginBrowserBinding $loginBrowserBinding,
     ) {
     }
 
@@ -36,15 +37,12 @@ final readonly class ConfirmStateFactory implements ConfirmStateFactoryInterface
 
         $this->loginsRepository->create([[
             'clientId' => $clientId,
-            'userId' => $userId,
+            'expectedUserId' => $userId,
             'state' => $state,
-            'type' => 'login',
+            'browserBindingHash' => $this->loginBrowserBinding->bind(),
+            'type' => 'confirm',
             'payload' => [
-                'redirectTo' => $this->router->generate(
-                    'administration.heptacom.admin_open_auth.confirm',
-                    [],
-                    UrlGeneratorInterface::ABSOLUTE_URL
-                ),
+                'redirectTo' => $this->trustedUrlService->generateUrl('administration.heptacom.admin_open_auth.confirm'),
             ],
         ]], $context);
 

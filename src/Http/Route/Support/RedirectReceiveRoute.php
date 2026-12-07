@@ -36,7 +36,7 @@ class RedirectReceiveRoute
             \parse_str((string) $request->getBody(), $postParams);
         }
 
-        $params = \array_merge($getParams, $postParams);
+        $params = $behaviour->bodyParametersOnly ? $postParams : \array_merge($getParams, $postParams);
 
         $state = (string) ($params[$behaviour->stateKey] ?? '');
         $code = (string) ($params[$behaviour->codeKey] ?? '');
@@ -45,8 +45,13 @@ class RedirectReceiveRoute
             throw new RedirectReceiveMissingStateException($params, $behaviour->stateKey);
         }
 
-        $oauthClient = $this->clientFactory->create($client->provider, $client->config);
+        $oauthClient = $this->clientFactory->create($client->provider, $client->getConfigWithSecrets());
         $user = $oauthClient->getUser($state, $code, $behaviour);
+
+        if ($user->emailVerified === null && $client->trustIdpEmails === true) {
+            $user->emailVerified = true;
+        }
+
         $user->addArrayExtension('requestState', [
             'requestState' => $state,
         ]);

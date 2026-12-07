@@ -7,6 +7,7 @@ namespace Heptacom\AdminOpenAuth\Component\OpenAuth;
 use Heptacom\AdminOpenAuth\KskHeptacomAdminOpenAuth;
 use League\OAuth2\Server\AuthorizationServer as LeagueAuthorizationServer;
 use League\OAuth2\Server\Grant\GrantTypeInterface;
+use League\OAuth2\Server\Grant\RefreshTokenGrant;
 use League\OAuth2\Server\RequestTypes\AuthorizationRequestInterface;
 use League\OAuth2\Server\ResponseTypes\ResponseTypeInterface;
 use Psr\Http\Message\ResponseInterface;
@@ -19,6 +20,8 @@ class AuthorizationServer extends LeagueAuthorizationServer
 
     private SystemConfigService $systemConfigService;
 
+    private SsoSessionTracker $ssoSessionTracker;
+
     public function setDecorated(LeagueAuthorizationServer $decorated): void
     {
         $this->decorated = $decorated;
@@ -29,11 +32,20 @@ class AuthorizationServer extends LeagueAuthorizationServer
         $this->systemConfigService = $systemConfigService;
     }
 
+    public function setSsoSessionTracker(SsoSessionTracker $ssoSessionTracker): void
+    {
+        $this->ssoSessionTracker = $ssoSessionTracker;
+    }
+
     #[\Override]
     public function enableGrantType(GrantTypeInterface $grantType, ?\DateInterval $accessTokenTTL = null): void
     {
         if ($this->systemConfigService->getBool(KskHeptacomAdminOpenAuth::CONFIG_DENY_PASSWORD_LOGIN) && $grantType->getIdentifier() === 'password') {
             return;
+        }
+
+        if ($grantType instanceof RefreshTokenGrant) {
+            $grantType->setRefreshTokenRepository($this->ssoSessionTracker->createRefreshTokenRepository(false));
         }
 
         $this->decorated->enableGrantType($grantType, $accessTokenTTL);

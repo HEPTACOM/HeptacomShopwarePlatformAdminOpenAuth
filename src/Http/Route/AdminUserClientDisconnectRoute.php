@@ -33,10 +33,11 @@ final class AdminUserClientDisconnectRoute extends AbstractController
         /** @var AdminApiSource $adminApiSource */
         $adminApiSource = $context->getSource();
 
-        $this->flow->disconnectClient(
-            $clientId,
-            $adminApiSource->getUserId(),
-            $context->scope(Context::SYSTEM_SCOPE, static fn (Context $context): Context => $context),
+        $userId = $adminApiSource->getUserId();
+
+        $context->scope(
+            Context::SYSTEM_SCOPE,
+            fn (Context $systemContext) => $this->flow->disconnectClient($clientId, $userId, $systemContext)
         );
 
         return new JsonResponse();

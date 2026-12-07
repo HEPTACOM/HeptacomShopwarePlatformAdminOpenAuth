@@ -7,6 +7,7 @@ namespace Heptacom\AdminOpenAuth\Component\Provider;
 use Heptacom\AdminOpenAuth\Component\OpenIdConnect\OpenIdConnectService;
 use Heptacom\AdminOpenAuth\Contract\Client\ClientContract;
 use Heptacom\AdminOpenAuth\Contract\Client\RefreshTokenContract;
+use Heptacom\AdminOpenAuth\Contract\Client\RequestHostRestrictionContract;
 use Heptacom\AdminOpenAuth\Contract\Client\StandaloneClientContract;
 use Heptacom\AdminOpenAuth\Contract\RedirectBehaviour;
 use Heptacom\AdminOpenAuth\Contract\TokenPair;
@@ -14,11 +15,12 @@ use Heptacom\AdminOpenAuth\Contract\User;
 use Heptacom\AdminOpenAuth\Service\TokenPairFactoryContract;
 use Psr\Http\Message\RequestInterface;
 
-final class OpenIdConnectClient extends ClientContract implements StandaloneClientContract, RefreshTokenContract
+final class OpenIdConnectClient extends ClientContract implements StandaloneClientContract, RefreshTokenContract, RequestHostRestrictionContract
 {
     public function __construct(
         private readonly TokenPairFactoryContract $tokenPairFactory,
         private readonly OpenIdConnectService $openIdConnectService,
+        private readonly array $additionalAllowedRequestHosts = [],
     ) {
     }
 
@@ -83,11 +85,16 @@ final class OpenIdConnectClient extends ClientContract implements StandaloneClie
         $result->displayName = $name;
 
         if ($this->openIdConnectService->getConfig()->isFetchPicture()) {
-            $result->picture = $this->getInnerClient()->getUserPicture($user->getPicture(), $token);
+            $pictureHost = \parse_url((string) $user->getPicture(), \PHP_URL_HOST);
+
+            if (\is_string($pictureHost) && \in_array(\mb_strtolower($pictureHost), \array_map('mb_strtolower', $this->getAllowedRequestHosts()), true)) {
+                $result->picture = $this->getInnerClient()->getUserPicture($user->getPicture(), $token);
+            }
         }
 
-        $result->primaryEmail = $user->getEmail();
-        $result->emails = [$user->getEmail()];
+        $result->primaryEmail = $user->getEmail() ?? '';
+        $result->emails = \array_filter([$user->getEmail()]);
+        $result->emailVerified = $this->getEmailVerified($user->getEmailVerified(), $user->getEmail(), $token->getIdTokenPayload());
         $result->timezone = $user->getZoneinfo();
 
         if ($user->getLocale() !== null) {
@@ -106,8 +113,45 @@ final class OpenIdConnectClient extends ClientContract implements StandaloneClie
         return $request->withAddedHeader('Authorization', 'Bearer ' . $token->accessToken);
     }
 
+    public function getAllowedRequestHosts(): array
+    {
+        $config = $this->openIdConnectService->getConfig();
+        $hosts = $this->additionalAllowedRequestHosts;
+
+        foreach ([
+            $config->getIssuer(),
+            $config->getDiscoveryDocumentUrl(),
+            $config->getAuthorizationEndpoint(),
+            $config->getTokenEndpoint(),
+            $config->getUserinfoEndpoint(),
+        ] as $url) {
+            $host = \parse_url((string) $url, \PHP_URL_HOST);
+
+            if (\is_string($host) && $host !== '') {
+                $hosts[] = $host;
+            }
+        }
+
+        return \array_values(\array_unique($hosts));
+    }
+
     public function getInnerClient(): OpenIdConnectService
     {
         return $this->openIdConnectService;
+    }
+
+    private function getEmailVerified(?bool $userInfoVerified, ?string $email, ?array $idTokenPayload): ?bool
+    {
+        if ($userInfoVerified !== null) {
+            return $userInfoVerified;
+        }
+
+        $idTokenVerified = $idTokenPayload['email_verified'] ?? null;
+
+        if (!\is_bool($idTokenVerified) || ($idTokenPayload['email'] ?? null) !== $email) {
+            return null;
+        }
+
+        return $idTokenVerified;
     }
 }

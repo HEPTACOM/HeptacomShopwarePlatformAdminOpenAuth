@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Heptacom\AdminOpenAuth\Service\Provider;
 
 use Heptacom\AdminOpenAuth\Component\Saml\Saml2ServiceProviderService;
-use Symfony\Component\Routing\RouterInterface;
+use Heptacom\AdminOpenAuth\Service\TrustedUrlService;
 
 final class JumpCloudServiceProvider extends Saml2ServiceProvider
 {
@@ -14,9 +14,9 @@ final class JumpCloudServiceProvider extends Saml2ServiceProvider
     public function __construct(
         string $appSecret,
         Saml2ServiceProviderService $saml2ServiceProviderService,
-        RouterInterface $router
+        TrustedUrlService $trustedUrlService
     ) {
-        parent::__construct($appSecret, $saml2ServiceProviderService, $router);
+        parent::__construct($appSecret, $saml2ServiceProviderService, $trustedUrlService);
     }
 
     public function provides(): string

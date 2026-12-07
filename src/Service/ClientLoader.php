@@ -48,7 +48,7 @@ final readonly class ClientLoader implements ClientLoaderInterface
         $this->updateClientConfig($client, $context);
 
         try {
-            return $this->clientFactory->create($client->provider ?? '', $client->config ?? []);
+            return $this->clientFactory->create($client->provider ?? '', $client->getConfigWithSecrets());
         } catch (FactorizeClientException $exception) {
             throw new LoadClientException($exception->getMessage(), $clientId, 0, $exception);
         }
@@ -73,6 +73,7 @@ final readonly class ClientLoader implements ClientLoaderInterface
             'active' => false,
             'config' => $config,
             'keepUserUpdated' => true,
+            'trustIdpEmails' => false,
         ]], $context);
 
         return $id;

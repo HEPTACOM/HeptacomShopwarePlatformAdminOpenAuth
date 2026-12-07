@@ -8,6 +8,7 @@ use Heptacom\AdminOpenAuth\Component\OpenAuth\Atlassian;
 use Heptacom\AdminOpenAuth\Contract\Client\ClientContract;
 use Heptacom\AdminOpenAuth\Contract\Client\RefreshTokenContract;
 use Heptacom\AdminOpenAuth\Contract\Client\RequestAuthorizationContract;
+use Heptacom\AdminOpenAuth\Contract\Client\RequestHostRestrictionContract;
 use Heptacom\AdminOpenAuth\Contract\RedirectBehaviour;
 use Heptacom\AdminOpenAuth\Contract\TokenPair;
 use Heptacom\AdminOpenAuth\Contract\User;
@@ -15,7 +16,7 @@ use Heptacom\AdminOpenAuth\Service\TokenPairFactoryContract;
 use Mrjoops\OAuth2\Client\Provider\JiraResourceOwner;
 use Psr\Http\Message\RequestInterface;
 
-final class JiraClient extends ClientContract implements RefreshTokenContract, RequestAuthorizationContract
+final class JiraClient extends ClientContract implements RefreshTokenContract, RequestAuthorizationContract, RequestHostRestrictionContract
 {
     public function __construct(
         private readonly TokenPairFactoryContract $tokenPairFactory,
@@ -64,7 +65,7 @@ final class JiraClient extends ClientContract implements RefreshTokenContract, R
         $result->primaryKey = $user->getId();
         $result->tokenPair = $this->tokenPairFactory->fromLeagueToken($token);
         $result->displayName = $user->getName();
-        $result->primaryEmail = $user->getEmail();
+        $result->primaryEmail = (string) $user->getEmail();
         $result->timezone = $fullUserData['timezone'] ?? null;
         $result->addArrayExtension('resourceOwner', $user->toArray());
 
@@ -80,6 +81,11 @@ final class JiraClient extends ClientContract implements RefreshTokenContract, R
         }
 
         return $result;
+    }
+
+    public function getAllowedRequestHosts(): array
+    {
+        return ['api.atlassian.com', 'auth.atlassian.com'];
     }
 
     public function getInnerClient(): Atlassian

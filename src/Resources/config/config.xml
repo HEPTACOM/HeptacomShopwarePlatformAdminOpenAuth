@@ -24,6 +24,16 @@
             <defaultValue>true</defaultValue>
         </input-field>
 
+        <input-field type="int">
+            <name>maxSsoSessionLifetime</name>
+            <label>Maximum session lifetime after SSO login (hours)</label>
+            <label lang="de-DE">Maximale Sitzungsdauer nach SSO-Anmeldung (Stunden)</label>
+            <helpText>Sessions started by an SSO login can only be extended until this many hours after the login. Afterwards a new SSO login is required, so changes at the identity provider (deactivated users, changed roles) take effect. Set to 0 to disable the limit (not recommended).</helpText>
+            <helpText lang="de-DE">Sitzungen, die durch eine SSO-Anmeldung gestartet wurden, können nur bis zu dieser Anzahl Stunden nach der Anmeldung verlängert werden. Danach ist eine erneute SSO-Anmeldung nötig, damit Änderungen am Identity Provider (deaktivierte Benutzer, geänderte Rollen) wirksam werden. 0 deaktiviert die Begrenzung (nicht empfohlen).</helpText>
+            <defaultValue>12</defaultValue>
+            <min>0</min>
+        </input-field>
+
     </card>
 
     <card>
@@ -45,6 +55,19 @@
             <label lang="de-DE">Redirect Domain</label>
             <helpText>This is the domain that will be used for redirect from the identity provider back to the shop. If empty, APP_URL will be used.</helpText>
             <helpText lang="de-DE">Diese Domain wird vom Identity Provider verwendet, um den Nutzer zurück zum Shop zu leiten. Wenn leer, wird APP_URL verwendet.</helpText>
+        </input-field>
+    </card>
+
+    <card>
+        <title>Trusted hosts</title>
+        <title lang="de-DE">Vertrauenswürdige Hosts</title>
+
+        <input-field type="textarea">
+            <name>additionalAllowedHosts</name>
+            <label>Additional administration hosts</label>
+            <label lang="de-DE">Zusätzliche Administrations-Hosts</label>
+            <helpText>One host name per line. Absolute URLs (redirect URI, SAML entity ID and ACS URL, login redirects) are only built from the host of the current request if it is APP_URL, the redirect domain or listed here. Otherwise APP_URL is used.</helpText>
+            <helpText lang="de-DE">Ein Hostname pro Zeile. Absolute URLs (Redirect-URI, SAML-Entity-ID und ACS-URL, Login-Weiterleitungen) werden nur dann aus dem Host des aktuellen Requests gebildet, wenn er APP_URL, die Redirect Domain oder hier aufgeführt ist. Andernfalls wird APP_URL verwendet.</helpText>
         </input-field>
     </card>
 </config>

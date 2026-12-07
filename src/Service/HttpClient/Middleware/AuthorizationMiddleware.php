@@ -6,8 +6,10 @@ namespace Heptacom\AdminOpenAuth\Service\HttpClient\Middleware;
 
 use Heptacom\AdminOpenAuth\Contract\Client\ClientContract;
 use Heptacom\AdminOpenAuth\Contract\Client\RefreshTokenContract;
+use Heptacom\AdminOpenAuth\Contract\Client\RequestHostRestrictionContract;
 use Heptacom\AdminOpenAuth\Contract\TokenPair;
 use Heptacom\AdminOpenAuth\Exception\ClientFeatureNotSupportedException;
+use Heptacom\AdminOpenAuth\Exception\RequestHostNotAllowedException;
 use Heptacom\AdminOpenAuth\Exception\TokenExpiredNoRefreshTokenException;
 use Heptacom\AdminOpenAuth\Exception\TokenNotFoundException;
 use Psr\Http\Client\ClientInterface;
@@ -23,6 +25,8 @@ abstract class AuthorizationMiddleware implements HttpClientMiddlewareInterface
 
     public function process(RequestInterface $request, ClientInterface $handler): ResponseInterface
     {
+        $this->assertHostAllowed($request);
+
         $token = $this->getToken();
 
         if (!$token instanceof TokenPair) {
@@ -54,5 +58,19 @@ abstract class AuthorizationMiddleware implements HttpClientMiddlewareInterface
     protected function needsRefresh(TokenPair $token): bool
     {
         return $token->expiresAt !== null && new \DateTime() > $token->expiresAt;
+    }
+
+    private function assertHostAllowed(RequestInterface $request): void
+    {
+        if (!$this->client instanceof RequestHostRestrictionContract) {
+            return;
+        }
+
+        $host = \mb_strtolower($request->getUri()->getHost());
+        $allowedHosts = \array_map('mb_strtolower', $this->client->getAllowedRequestHosts());
+
+        if ($host === '' || !\in_array($host, $allowedHosts, true)) {
+            throw new RequestHostNotAllowedException($host, $this->client::class, 1763600001);
+        }
     }
 }

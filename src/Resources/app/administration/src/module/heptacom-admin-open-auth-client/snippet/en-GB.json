@@ -4,7 +4,18 @@
             "heptacomAdminOpenAuthRoleAssignment": {
                 "label": "Role assignment",
                 "defaultAclRoles": "Roles assigned to new users",
-                "userBecomeAdmin": "Make user to admin on creation"
+                "userBecomeAdmin": "Make user to admin on creation",
+                "acknowledgement": {
+                    "title": "Acknowledged that every user becomes administrator",
+                    "withdrawnTitle": "Acknowledgement withdrawn",
+                    "by": "By {name} ({username}) on {date}",
+                    "byIntegration": "By integration {integrationId} on {date}",
+                    "bySystem": "By the system on {date}",
+                    "roles": "Roles: {roles}",
+                    "administrator": "Administrator",
+                    "noRoles": "none",
+                    "withdrawn": "Withdrawn on {date}, because the rule no longer makes every user administrator."
+                }
             }
         },
         "components": {
@@ -48,7 +59,9 @@
                     "metadataUri": "Metadata URL",
                     "name": "Name",
                     "redirectUri": "Redirect URL",
-                    "storeUserToken": "Store user access keys"
+                    "storeUserToken": "Store user access keys",
+                    "trustIdpEmails": "Trust unconfirmed email addresses",
+                    "trustIdpEmailsHelpText": "Applies to identity providers, that cannot confirm an email address as verified (e.g. SAML, Jira, Microsoft Entra ID). If enabled, their email addresses are used for email rule conditions and to link an existing user on the first login via this provider. Enable this only if users cannot change their email address at the identity provider. Addresses explicitly marked as not verified are never trusted. Administrators and users already linked to another provider are never linked automatically, they have to connect the provider in their profile."
                 },
                 "modals": {
                     "delete": {
@@ -81,12 +94,24 @@
                     "connection": "Connecting to existing user accounts"
                 }
             }
+        },
+        "unconditionalAdmin": {
+            "title": "Rule would make every user of this provider administrator",
+            "warning": "At least one rule has no effective conditions and makes users administrators on creation. Until you acknowledge it, this rule only keeps the administrator rights of users who already are administrators; new and other users do not become administrators through it. This is often a leftover of the migration of older provider settings. Acknowledge the rule only if every user who can sign in at the identity provider is meant to be an administrator, otherwise add conditions, disable \"Make user to admin on creation\" or restrict the application at the identity provider. Save the provider after acknowledging.",
+            "acknowledge": "Every user is meant to be administrator",
+            "listingTooltip": "A rule without effective conditions would make every user of this provider an administrator and has not been acknowledged",
+            "modal": {
+                "title": "Rule makes every user an administrator",
+                "explanation": "This rule has no effective conditions and makes users administrators. Everyone who can sign in at the identity provider will become an administrator. Only continue if the application at the identity provider is assigned to administrators only. By saving you acknowledge this.",
+                "cancel": "Back",
+                "confirm": "Acknowledge and save"
+            }
         }
     },
     "sw-privileges": {
         "permissions": {
             "heptacom_admin_open_auth_client": {
-                "label": "SSO Login Administration"
+                "label": "SSO Login Administration (editing is comparable to administrator permissions)"
             }
         }
     }

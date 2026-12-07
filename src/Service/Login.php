@@ -6,12 +6,15 @@ namespace Heptacom\AdminOpenAuth\Service;
 
 use Heptacom\AdminOpenAuth\Contract\LoginInterface;
 use Heptacom\AdminOpenAuth\Database\LoginCollection;
+use Heptacom\AdminOpenAuth\Database\LoginDefinition;
 use Heptacom\AdminOpenAuth\Database\LoginEntity;
 use Shopware\Core\Defaults;
 use Shopware\Core\Framework\Context;
 use Shopware\Core\Framework\DataAbstractionLayer\EntityRepository;
 use Shopware\Core\Framework\DataAbstractionLayer\Search\Criteria;
 use Shopware\Core\Framework\DataAbstractionLayer\Search\Filter\EqualsFilter;
+use Shopware\Core\Framework\DataAbstractionLayer\Search\Filter\MultiFilter;
+use Shopware\Core\Framework\DataAbstractionLayer\Search\Filter\NotFilter;
 use Shopware\Core\Framework\DataAbstractionLayer\Search\Filter\RangeFilter;
 
 final readonly class Login implements LoginInterface
@@ -28,8 +31,13 @@ final readonly class Login implements LoginInterface
     {
         $criteria = new Criteria();
         $criteria->addFilter(new EqualsFilter('state', $state));
+        $criteria->addFilter(new EqualsFilter('oneTimeTokenHash', null));
         $criteria->addFilter(new RangeFilter('expiresAt', [
             RangeFilter::GTE => (new \DateTime())->format(Defaults::STORAGE_DATE_TIME_FORMAT),
+        ]));
+        $criteria->addFilter(new MultiFilter(MultiFilter::CONNECTION_OR, [
+            new EqualsFilter('expectedUserId', null),
+            new EqualsFilter('expectedUserId', $userId),
         ]));
         $ids = $this->loginsRepository->searchIds($criteria, $context);
         $update = [];
@@ -38,6 +46,7 @@ final readonly class Login implements LoginInterface
             $update[] = [
                 'id' => $id,
                 'userId' => $userId,
+                'completedAt' => (new \DateTime())->format(Defaults::STORAGE_DATE_TIME_FORMAT),
             ];
         }
 
@@ -46,11 +55,48 @@ final readonly class Login implements LoginInterface
         return $ids->getTotal() > 0;
     }
 
-    public function pop(string $state, Context $context): ?LoginEntity
+    public function createOneTimeToken(string $state, Context $context): ?string
     {
         $criteria = new Criteria();
-        $criteria->addAssociation('user');
         $criteria->addFilter(new EqualsFilter('state', $state));
+        $criteria->addFilter(new EqualsFilter('oneTimeTokenHash', null));
+        $criteria->addFilter(new NotFilter(NotFilter::CONNECTION_AND, [
+            new EqualsFilter('userId', null),
+        ]));
+        $criteria->addFilter(new RangeFilter('expiresAt', [
+            RangeFilter::GTE => (new \DateTime())->format(Defaults::STORAGE_DATE_TIME_FORMAT),
+        ]));
+        $id = $this->loginsRepository->searchIds($criteria, $context)->firstId();
+
+        if ($id === null) {
+            return null;
+        }
+
+        $oneTimeToken = \bin2hex(\random_bytes(32));
+
+        $this->loginsRepository->update([[
+            'id' => $id,
+            'oneTimeTokenHash' => LoginBrowserBinding::hash($oneTimeToken),
+            'expiresAt' => \date_create()
+                ->setTimestamp(\time() + LoginDefinition::ONE_TIME_TOKEN_EXPIRY)
+                ->format(Defaults::STORAGE_DATE_TIME_FORMAT),
+        ]], $context);
+
+        return $oneTimeToken;
+    }
+
+    public function pop(string $oneTimeToken, Context $context): ?LoginEntity
+    {
+        if ($oneTimeToken === '') {
+            return null;
+        }
+
+        $criteria = new Criteria();
+        $criteria->addAssociation('user');
+        $criteria->addFilter(new EqualsFilter('oneTimeTokenHash', LoginBrowserBinding::hash($oneTimeToken)));
+        $criteria->addFilter(new NotFilter(NotFilter::CONNECTION_AND, [
+            new EqualsFilter('userId', null),
+        ]));
         $criteria->addFilter(new RangeFilter('expiresAt', [
             RangeFilter::GTE => (new \DateTime())->format(Defaults::STORAGE_DATE_TIME_FORMAT),
         ]));
@@ -77,6 +123,6 @@ final readonly class Login implements LoginInterface
         $logins = $this->loginsRepository->search($criteria, $context)->getEntities();
         $first = $logins->first();
 
-        return $first === null ? null : $first->userId;
+        return $first === null ? null : ($first->expectedUserId ?? $first->userId);
     }
 }

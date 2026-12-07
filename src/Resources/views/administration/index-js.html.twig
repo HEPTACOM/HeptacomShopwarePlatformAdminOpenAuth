@@ -156,14 +156,24 @@
             const loginService = await getShopwareService('loginService');
             const httpClient = (await getShopwareService('userService')).client;
 
-            const response = await httpClient.post('/oauth/token', {
-                grant_type: 'heptacom_admin_open_auth_one_time_token',
-                client_id: 'administration',
-                scopes: 'write',
-                one_time_token: token
-            }, {
-                baseURL: Shopware.Context.api.apiPath
-            });
+            let response;
+
+            try {
+                response = await httpClient.post('/oauth/token', {
+                    grant_type: 'heptacom_admin_open_auth_one_time_token',
+                    client_id: 'administration',
+                    scopes: 'write',
+                    one_time_token: token
+                }, {
+                    baseURL: Shopware.Context.api.apiPath
+                });
+            } catch (error) {
+                if (notifyTokenError(error)) {
+                    return;
+                }
+
+                throw error;
+            }
 
             loginService.setBearerAuthentication({
                 access: response.data.access_token,
@@ -172,6 +182,62 @@
             });
 
             redirectHandler();
+        }
+
+        function getTokenErrors(error) {
+            return error?.response?.data?.errors ?? [];
+        }
+
+        function getOrigin(value) {
+            try {
+                const url = new URL(value);
+
+                return ['http:', 'https:'].includes(url.protocol) ? url.origin : null;
+            } catch (e) {
+                return null;
+            }
+        }
+
+        /**
+         * Shows a notification for one-time token errors the user can act on and returns whether one was shown.
+         */
+        function notifyTokenError(error) {
+            const errors = getTokenErrors(error);
+            const differentHostError = errors.find((item) => String(item?.code) === '{{ constant('Heptacom\\AdminOpenAuth\\Component\\OpenAuth\\OneTimeTokenGrant::ERROR_CODE_DIFFERENT_HOST') }}');
+
+            if (differentHostError) {
+                const origin = getOrigin(differentHostError.detail);
+
+                if (origin !== null) {
+                    const adminUrl = origin + window.location.pathname + '#/login';
+
+                    Shopware.Store.get('notification').createNotification({
+                        variant: 'error',
+                        title: Shopware.Snippet.tc('global.default.error'),
+                        message: Shopware.Snippet.tc('heptacom-admin-open-auth.login.differentHost', { origin }),
+                        actions: [{
+                            label: Shopware.Snippet.tc('heptacom-admin-open-auth.login.openOnOrigin', { origin }),
+                            method: () => {
+                                window.location.href = adminUrl;
+                            },
+                        }],
+                    });
+
+                    return true;
+                }
+            }
+
+            if (errors.some((item) => String(item?.code) === '{{ constant('Heptacom\\AdminOpenAuth\\Component\\OpenAuth\\OneTimeTokenGrant::ERROR_CODE_DIFFERENT_BROWSER') }}')) {
+                Shopware.Store.get('notification').createNotification({
+                    variant: 'error',
+                    title: Shopware.Snippet.tc('global.default.error'),
+                    message: Shopware.Snippet.tc('heptacom-admin-open-auth.login.differentBrowser'),
+                });
+
+                return true;
+            }
+
+            return false;
         }
 
         async function getShopwareService(serviceName, timeout = 10000) {

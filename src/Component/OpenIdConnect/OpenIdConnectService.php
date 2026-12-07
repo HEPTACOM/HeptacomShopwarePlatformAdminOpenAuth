@@ -73,7 +73,7 @@ class OpenIdConnectService
             return $user;
         } catch (ClientExceptionInterface $e) {
             $message = \sprintf('Could not retrieve user info: %s', $e->getMessage());
-            $this->logger->error($message, $e->getTrace());
+            $this->logger->error($message, ['exception' => $e]);
 
             throw new OpenIdConnectException($message, $e);
         }
@@ -109,7 +109,7 @@ class OpenIdConnectService
             return $picture;
         } catch (ClientExceptionInterface $e) {
             // we don't care about errors. E.g. Microsoft is showing URI, but there might be no picture.
-            $this->logger->debug('Could not retrieve user picture.', $e->getTrace());
+            $this->logger->debug('Could not retrieve user picture.', ['exception' => $e]);
         }
 
         return null;
@@ -162,7 +162,7 @@ class OpenIdConnectService
             return $tokenResponse;
         } catch (ClientExceptionInterface $e) {
             $message = \sprintf('Could not retrieve access token: %s', $e->getMessage());
-            $this->logger->error($message, $e->getTrace());
+            $this->logger->error($message, ['exception' => $e]);
 
             throw new OpenIdConnectException($message, $e);
         }
@@ -207,7 +207,7 @@ class OpenIdConnectService
                     $openIdConnectDiscoveryDocument,
                     $e->getMessage()
                 );
-                $this->logger->warning($message, $e->getTrace());
+                $this->logger->warning($message, ['exception' => $e]);
 
                 return false;
             }

@@ -4,13 +4,20 @@ declare(strict_types=1);
 
 namespace Heptacom\AdminOpenAuth\Component\OpenIdConnect\Rule;
 
-use Shopware\Core\Framework\Rule\RuleComparison;
+use Heptacom\AdminOpenAuth\Contract\OAuthRuleScope;
+use Heptacom\AdminOpenAuth\Contract\User;
+use Heptacom\AdminOpenAuth\Service\Rule\MultiValueComparison;
+use JmesPath\Env as JmesPath;
+use Psr\Http\Client\ClientInterface;
 use Shopware\Core\Framework\Rule\RuleConfig;
 use Shopware\Core\Framework\Rule\RuleConstraints;
 
 class MicrosoftEntraIdOidcGroupsRule extends AuthenticatedODataRequestRule
 {
     public const RULE_NAME = 'heptacomAdminOpenAuthMicrosoftEntraIdOidcGroups';
+
+    // Graph pages transitiveMemberOf by 100; beyond the cap "!=" fails closed.
+    private const MAX_NEGATED_PAGES = 10;
 
     public function __construct(
         protected string $operator = self::OPERATOR_EQ,
@@ -37,22 +44,64 @@ class MicrosoftEntraIdOidcGroupsRule extends AuthenticatedODataRequestRule
             ->taggedField('groupIds');
     }
 
+    protected function executeAuthenticatedRequest(ClientInterface $client, User $user, OAuthRuleScope $scope): bool
+    {
+        if ($this->operator !== self::OPERATOR_NEQ) {
+            return parent::executeAuthenticatedRequest($client, $user, $scope);
+        }
+
+        $originalRequestUrl = $this->requestUrl;
+        $groupIds = [];
+        $complete = false;
+
+        try {
+            for ($page = 0; $page < self::MAX_NEGATED_PAGES; ++$page) {
+                $response = $this->performRequest($client, $user, $scope->getLogger());
+
+                if ($response === null) {
+                    return false;
+                }
+
+                $decoded = \json_decode($response, true, 512, \JSON_THROW_ON_ERROR);
+                $ids = JmesPath::search((string) $this->jmesPathExpression, $decoded);
+
+                if ($ids !== null) {
+                    if (!\is_array($ids)) {
+                        return false;
+                    }
+
+                    \array_push($groupIds, ...$ids);
+                }
+
+                $nextUrl = \is_array($decoded) ? ($decoded['@odata.nextLink'] ?? null) : null;
+
+                if (!\is_string($nextUrl) || $nextUrl === '') {
+                    $complete = true;
+
+                    break;
+                }
+
+                $this->requestUrl = $nextUrl;
+            }
+        } catch (\Throwable) {
+            return false;
+        } finally {
+            $this->requestUrl = $originalRequestUrl;
+        }
+
+        return $complete && $this->validateExpressionResult($groupIds);
+    }
+
     protected function validateExpressionResult($evaluatedExpression): bool
     {
         if ($this->groupIds === null) {
             return false;
         }
 
-        $groupIds = \array_map('mb_strtolower', $evaluatedExpression);
-
-        $expectedGroupIds = \array_map('mb_strtolower', $this->groupIds);
-
-        foreach ($groupIds as $groupId) {
-            if (RuleComparison::stringArray($groupId, $expectedGroupIds, $this->operator)) {
-                return true;
-            }
+        if (!\is_array($evaluatedExpression)) {
+            return false;
         }
 
-        return false;
+        return MultiValueComparison::stringArray($evaluatedExpression, $this->groupIds, $this->operator);
     }
 }

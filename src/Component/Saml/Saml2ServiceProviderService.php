@@ -8,8 +8,10 @@ use GuzzleHttp\Psr7\Request;
 use GuzzleHttp\Psr7\Uri;
 use OneLogin\Saml2\Auth;
 use OneLogin\Saml2\AuthnRequest;
+use OneLogin\Saml2\Constants;
 use OneLogin\Saml2\Error as OneLoginSaml2Error;
 use OneLogin\Saml2\Settings;
+use OneLogin\Saml2\Utils;
 use Psr\Cache\CacheItemPoolInterface;
 use Psr\Http\Client\ClientExceptionInterface;
 use Psr\Http\Client\ClientInterface;
@@ -19,6 +21,8 @@ class Saml2ServiceProviderService
 {
     public const ID_PREFIX = 'saml2_provider_';
     private const METADATA_CACHE_TTL = 900;
+    private const REPLAY_CACHE_MIN_TTL = 780;
+    private const REPLAY_CACHE_MAX_TTL = 86400;
 
     /**
      * @var array{request: array, get: array, post: array}|null
@@ -174,6 +178,7 @@ class Saml2ServiceProviderService
         $responseException = null;
 
         try {
+            $this->pinSelfUrlToAssertionUrl();
             $auth = new Auth($this->config->getOneLoginSettings());
             $auth->processResponse(self::ID_PREFIX . $relayState);
             $errors = $auth->getErrors();
@@ -185,6 +190,9 @@ class Saml2ServiceProviderService
                 throw new OneLoginSaml2Error('Invalid response: ' . \implode(', ', $errors));
             }
 
+            $this->rejectReplay($auth);
+            $this->assertAuthnContext($auth);
+
             return $auth;
         } catch (\Exception $e) {
             $message = \sprintf('Could not verify SAMLResponse: %s', $e->getMessage());
@@ -195,6 +203,7 @@ class Saml2ServiceProviderService
 
             throw new Saml2Exception($message, $e);
         } finally {
+            Utils::setBaseURL('');
             $this->restoreSuperGlobals();
         }
     }
@@ -207,6 +216,94 @@ class Saml2ServiceProviderService
     public function setConfig(Saml2ServiceProviderConfiguration $config): void
     {
         $this->config = $config;
+    }
+
+    /**
+     * @throws OneLoginSaml2Error
+     */
+    protected function rejectReplay(Auth $auth): void
+    {
+        /** @var string|null $assertionId */
+        $assertionId = $auth->getLastAssertionId();
+
+        if (!\is_string($assertionId) || $assertionId === '') {
+            throw new OneLoginSaml2Error('Invalid response: assertion has no ID');
+        }
+
+        // php-saml accepts the assertion until NotOnOrAfter plus its clock drift, the entry has to outlive that window
+        /** @var int|null $notOnOrAfter */
+        $notOnOrAfter = $auth->getLastAssertionNotOnOrAfter();
+        $ttl = $notOnOrAfter === null
+            ? self::REPLAY_CACHE_MAX_TTL
+            : $notOnOrAfter - \time() + Constants::ALLOWED_CLOCK_DRIFT;
+
+        if ($ttl > self::REPLAY_CACHE_MAX_TTL) {
+            throw new OneLoginSaml2Error('Invalid response: assertion is valid for too long');
+        }
+
+        $ttl = \max(self::REPLAY_CACHE_MIN_TTL, $ttl);
+
+        $item = $this->cache->getItem(\sprintf(
+            'heptacom-admin-open-auth_saml_assertion_%s',
+            \hash('sha256', $this->config->getServiceProviderEntityId() . '|' . $assertionId)
+        ));
+
+        if ($item->isHit()) {
+            throw new OneLoginSaml2Error('Invalid response: assertion was already used');
+        }
+
+        $item->set(true);
+        $item->expiresAfter($ttl);
+
+        if (!$this->cache->save($item)) {
+            throw new OneLoginSaml2Error('Invalid response: assertion could not be marked as used');
+        }
+    }
+
+    /**
+     * @throws OneLoginSaml2Error
+     */
+    protected function assertAuthnContext(Auth $auth): void
+    {
+        $requested = \array_values(\array_filter(
+            $this->config->getRequestedAuthnContext(),
+            static fn (mixed $context): bool => \is_string($context) && $context !== ''
+        ));
+
+        if ($requested === []) {
+            return;
+        }
+
+        $responseXml = $auth->getLastResponseXML();
+
+        if (!\is_string($responseXml) || $responseXml === '') {
+            throw new OneLoginSaml2Error('Invalid response: authentication context could not be determined');
+        }
+
+        $document = new \DOMDocument();
+
+        if (!$document->loadXML($responseXml, \LIBXML_NONET)) {
+            throw new OneLoginSaml2Error('Invalid response: authentication context could not be determined');
+        }
+
+        $xpath = new \DOMXPath($document);
+        $xpath->registerNamespace('samlp', 'urn:oasis:names:tc:SAML:2.0:protocol');
+        $xpath->registerNamespace('saml', 'urn:oasis:names:tc:SAML:2.0:assertion');
+
+        $statements = $xpath->query('/samlp:Response/saml:Assertion/saml:AuthnStatement');
+
+        if ($statements === false || $statements->length === 0) {
+            throw new OneLoginSaml2Error('Invalid response: missing authentication statement');
+        }
+
+        foreach ($statements as $statement) {
+            $classRefs = $xpath->query('./saml:AuthnContext/saml:AuthnContextClassRef', $statement);
+            $classRef = $classRefs !== false && $classRefs->length === 1 ? \trim((string) $classRefs->item(0)?->textContent) : '';
+
+            if (!\in_array($classRef, $requested, true)) {
+                throw new OneLoginSaml2Error(\sprintf('Invalid response: authentication context "%s" does not match the requested ones (%s)', $classRef, \implode(', ', $requested)));
+            }
+        }
     }
 
     protected function getSaml2Settings(): Settings
@@ -263,6 +360,24 @@ class Saml2ServiceProviderService
         ];
 
         $_REQUEST = [...$_GET, ...$_POST];
+    }
+
+    /**
+     * Destination and Recipient are compared with the URL php-saml derives from the request, so it must not follow the Host header.
+     */
+    protected function pinSelfUrlToAssertionUrl(): void
+    {
+        $assertionUrl = \parse_url($this->config->getServiceProviderAssertionUrl());
+
+        if (!\is_array($assertionUrl) || !isset($assertionUrl['scheme'], $assertionUrl['host'])) {
+            throw new Saml2Exception('Service provider assertion URL is invalid');
+        }
+
+        $https = \strtolower($assertionUrl['scheme']) === 'https';
+
+        Utils::setSelfProtocol($https ? 'https' : 'http');
+        Utils::setSelfHost($assertionUrl['host']);
+        Utils::setSelfPort((int) ($assertionUrl['port'] ?? ($https ? 443 : 80)));
     }
 
     /**

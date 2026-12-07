@@ -32,6 +32,7 @@ final class AdminUserClientCreateRoute extends AbstractController
         path: '/api/_action/heptacom_admin_open_auth_provider/factorize',
         name: 'api.heptacom.admin_open_auth.provider.factorize',
         defaults: [
+            '_acl' => ['heptacom_admin_open_auth_client:create'],
             '_routeScope' => ['administration'],
         ],
         methods: ['POST']

@@ -11,4 +11,6 @@ final class RoleAssignment extends Struct
     public bool $isAdministrator = false;
 
     public array $roleIds = [];
+
+    public array $unacknowledgedAdministratorRules = [];
 }

@@ -4,7 +4,18 @@
             "heptacomAdminOpenAuthRoleAssignment": {
                 "label": "Rollenzuweisung",
                 "defaultAclRoles": "Rollen für neue Benutzer",
-                "userBecomeAdmin": "Benutzer als Administrator anlegen"
+                "userBecomeAdmin": "Benutzer als Administrator anlegen",
+                "acknowledgement": {
+                    "title": "Bestätigt, dass jeder Benutzer Administrator wird",
+                    "withdrawnTitle": "Bestätigung zurückgezogen",
+                    "by": "Von {name} ({username}) am {date}",
+                    "byIntegration": "Von Integration {integrationId} am {date}",
+                    "bySystem": "Vom System am {date}",
+                    "roles": "Rollen: {roles}",
+                    "administrator": "Administrator",
+                    "noRoles": "keine",
+                    "withdrawn": "Zurückgezogen am {date}, weil die Regel nicht mehr jeden Benutzer zum Administrator macht."
+                }
             }
         },
         "components": {
@@ -48,7 +59,9 @@
                     "metadataUri": "Metadaten-URL",
                     "name": "Name",
                     "redirectUri": "Rücksende-URL",
-                    "storeUserToken": "Benutzerberechtigungsschlüssel speichern"
+                    "storeUserToken": "Benutzerberechtigungsschlüssel speichern",
+                    "trustIdpEmails": "Unbestätigten E-Mail-Adressen vertrauen",
+                    "trustIdpEmailsHelpText": "Gilt für Identitätsanbieter, die eine E-Mail-Adresse nicht als verifiziert bestätigen können (z. B. SAML, Jira, Microsoft Entra ID). Ist dies aktiv, werden deren E-Mail-Adressen für E-Mail-Regelbedingungen und zur Verknüpfung eines bestehenden Benutzers bei der ersten Anmeldung über diesen Anbieter verwendet. Aktivieren Sie dies nur, wenn Benutzer ihre E-Mail-Adresse beim Identitätsanbieter nicht ändern können. Ausdrücklich als nicht verifiziert gekennzeichneten Adressen wird nie vertraut. Administratoren und bereits mit einem anderen Anbieter verknüpfte Benutzer werden nie automatisch verknüpft, sondern müssen den Anbieter in ihrem Profil verbinden."
                 },
                 "modals": {
                     "delete": {
@@ -81,12 +94,24 @@
                     "connection": "Verknüpfung mit bestehenden Benutzerkonten"
                 }
             }
+        },
+        "unconditionalAdmin": {
+            "title": "Regel würde jeden Benutzer dieses Providers zum Administrator machen",
+            "warning": "Mindestens eine Regel hat keine wirksamen Bedingungen und macht Benutzer bei der Anlage zu Administratoren. Solange Sie sie nicht bestätigen, behält diese Regel nur die Administratorrechte von Benutzern, die bereits Administrator sind; neue und andere Benutzer werden dadurch nicht zu Administratoren. Das ist häufig eine Altlast aus der Migration älterer Provider-Einstellungen. Bestätigen Sie die Regel nur, wenn jeder Benutzer, der sich am Identity Provider anmelden kann, Administrator sein soll. Fügen Sie andernfalls Bedingungen hinzu, deaktivieren Sie \"Benutzer als Administrator anlegen\" oder beschränken Sie die Anwendung am Identity Provider. Speichern Sie den Provider nach dem Bestätigen.",
+            "acknowledge": "Jeder Benutzer soll Administrator sein",
+            "listingTooltip": "Eine Regel ohne wirksame Bedingungen würde jeden Benutzer dieses Providers zum Administrator machen und wurde nicht bestätigt",
+            "modal": {
+                "title": "Regel macht jeden Benutzer zum Administrator",
+                "explanation": "Diese Regel hat keine wirksamen Bedingungen und macht Benutzer zu Administratoren. Jeder, der sich am Identity Provider anmelden kann, wird Administrator. Fahren Sie nur fort, wenn die Anwendung am Identity Provider ausschließlich Administratoren zugewiesen ist. Mit dem Speichern bestätigen Sie dies.",
+                "cancel": "Zurück",
+                "confirm": "Bestätigen und speichern"
+            }
         }
     },
     "sw-privileges": {
         "permissions": {
             "heptacom_admin_open_auth_client": {
-                "label": "SSO Anmeldung Administration"
+                "label": "SSO Anmeldung Administration (Bearbeiten ist mit Administratorrechten vergleichbar)"
             }
         }
     }

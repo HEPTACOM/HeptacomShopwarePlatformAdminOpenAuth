@@ -1,5 +1,62 @@
 # Unreleased
 
+**Hinzugefügt**
+
+* Mitschnitt der Assertion-ID je Client bis zum Ablauf der SAML-Anfrage hinzugefügt
+* Interface `\Heptacom\AdminOpenAuth\Contract\Client\RequestHostRestrictionContract` hinzugefügt, um HTTP-Anfragen an bestimmte Hosts einzuschränken
+* Fehlercode `1763600001` hinzugefügt, wenn ein Host außerhalb der Liste genutzt werden würde
+* Fehlercode `1795629378` hinzugefügt, wenn ein One-Time-Token in einem anderen Browser eingelöst wird als dem, der den Login gestartet hat, sowie eine Benachrichtigung in der Administration, die Anmeldung in diesem Browser neu zu starten
+* Fehlercode `1795701277` und Warnung im Log hinzugefügt, wenn ein One-Time-Token auf einem anderen Host eingelöst wird als dem, auf dem der Login gestartet wurde, sowie eine Benachrichtigung in der Administration mit einem Link zur Administration auf diesem Host
+* `LoginInterface::createOneTimeToken()` hinzugefügt, um ein separates, kurzlebiges One-Time-Token für den Login nutzen zu können. *Betrifft nur eigene Implementierungen von `LoginInterface`*
+* Cookie `heptacom_admin_open_auth_binding` (`HttpOnly`, `SameSite=Lax`, `Secure` bei HTTPS) hinzugefügt
+* Warnhinweis in Provider-Liste und Provider-Bearbeitung der Administration für Regeln, die jeden Benutzer zum Administrator machen
+* Bei jedem Login, bei dem eine solche Regel Administratorrechte vergibt, wird ein Warnhinweis protokolliert
+* Neue Einstellung `unconditionalAdminAcknowledged` in der Aktionskonfiguration von Rollenzuweisungsregeln
+* Mitschnitt des zeitlichen Ablaufs des Passwortbestätigungsablaufs für mögliche Fehleranalyse hinzugefügt
+* Neues Feld für Zugangsdaten an Clients hinzugefügt, um Geheimnisse mit dem APP_SECRET verschlüsselt abspeichern zu können
+* Tabelle `heptacom_admin_open_auth_sso_refresh_token` hinzugefügt, um den SSO-Anmeldezeitpunkt von Refresh-Tokens zu speichern
+* Plugin-Einstellung `maxSsoSessionLifetime` (Standard: 12 Stunden) hinzugefügt, um das Erzwingen einer täglichen Neuanmeldung zu ermöglichen. *Betrifft alle SSO-Anmeldungen: Ohne Anpassung des Werts ist nach 12 Stunden eine Neuanmeldung nötig*
+* Einstellung „Zusätzliche Administrations-Hosts“ (`additionalAllowedHosts`) hinzugefügt, um weitere Hostnamen aufzuführen, unter denen die Administration erreichbar ist
+* Provider-Einstellung `trustIdpEmails` („Unbestätigten E-Mail-Adressen vertrauen“) hinzugefügt, um die Kompatibilität mit Identity-Providern feiner einzustellen, die nicht angeben, ob eine E-Mail-Adresse verifiziert ist (z. B. SAML2, Jira, Microsoft Entra ID). Sie ist für bestehende Provider aktiviert und für neue deaktiviert
+* `User::$emailVerified` hinzugefügt, das der OpenID-Connect-Client aus dem Claim `email_verified` befüllt
+* Fehlercode `HEPTACOM_ADMIN_OPEN_AUTH__USER_EMAIL_LINK_NOT_ALLOWED` hinzugefügt, wenn ein Login auf einen bestehenden Benutzer trifft, der den Provider zuerst im Benutzerprofil verbinden muss
+
+**Geändert**
+
+* Abhängigkeit `onelogin/php-saml: ^4.5.0` angehoben auf aktuellere Version
+* Bezeichnung der Berechtigung für SSO-Provider weist nun darauf hin, dass das Bearbeiten mit Administratorrechten vergleichbar ist
+* Bearbeiten-Berechtigung für SSO-Provider enthält nun das Lesen von Benutzern und Rollen
+* Abhängigkeit `mtdowling/jmespath.php: ^2.9.4` angehoben auf aktuellere Version
+* SAML2-Anfragen akzeptieren die Parameter `SAMLResponse` und `RelayState` nur vom Request-Body statt der Query-Parameter. *Betrifft nur Identity-Provider, die die Antwort per GET senden*
+* Microsoft Entra OIDC geändert, um eigene Anfragen auf `graph.microsoft.com` zu beschränken
+* Jira OAuth geändert, um eigene Anfragen auf `api.atlassian.com` und `auth.atlassian.com` zu beschränken
+* Die `@odata.nextLink`-Paginierung der OData-Request-Regeln ist auf 10 Seiten begrenzt
+* `LoginInterface::pop()` erwartet nun das neue One-Time-Token statt des States und ist für Login und Bestätigung integriert. *Betrifft nur eigene Aufrufe oder Implementierungen von `LoginInterface`*
+* Beim Speichern einer Regel, die jeden Benutzer zum Administrator macht, muss dies nun bestätigt werden
+* Routendefinitionen mit ACL-Hinweisen versehen wie das DAL bereits geprüft hätte für eine klare Fehlermeldung
+* Profilansicht angepasst an den Shopware-Standard bezüglich verknüpfter Loginanbieter und Loginstatus
+* Import von Benutzerbildern kompatibel gemacht mit `RequestHostRestrictionContract`
+* OpenID-Connect-Logs übergeben nun die Exception als Log-Kontext statt ihres Stacktraces, damit Monitoring-Integrationen sie auswerten können
+* Benutzerzuordnung beim Login bevorzugt nun die bestehende Verknüpfung der Identität mit dem Provider. Die E-Mail-Adresse wird nur bei der ersten Anmeldung einer Identität verwendet und nur, wenn sie verifiziert ist oder ihr über die Provider-Einstellung vertraut wird. *Betrifft nur die erste Anmeldung einer Identität mit unbestätigter E-Mail-Adresse bei Providern, denen nicht vertraut wird*
+* Administratoren und Benutzer, die bereits mit einer Identität verknüpft sind, werden nur noch über das Verbinden des Providers im Benutzerprofil verknüpft. *Betrifft nur Benutzer, die sich mit einem weiteren Provider anmelden*
+* Beim Login, der einen bestehenden Benutzer mit einem Provider verknüpft, bleiben Administrator-Kennzeichen und Rollen des Benutzers erhalten. *Betrifft nur die erste Anmeldung eines bestehenden Benutzers über einen Provider*
+* Die Regelbedingung E-Mail-Adresse trifft nur noch auf verifizierte oder vertraute E-Mail-Adressen zu. *Für bestehende Provider ohne Auswirkung, da `trustIdpEmails` dort aktiviert ist*
+* Der SAML2-Client verwendet nur noch den ersten Wert des E-Mail-Attributs. *Betrifft nur SAML2-Provider, die mehrere E-Mail-Adressen senden*
+* `UserEmailInterface::searchUser` erwartet nun die Client-ID. *Betrifft nur eigene Aufrufe oder Implementierungen von `UserEmailInterface`*
+
+**Entfernt**
+
+* Unterstützung für `robrichards/xmlseclibs` unter 4.0.1 durch Konflikt mit `robrichards/xmlseclibs: <4.0.1` entfernt. *Betrifft nur Projekte, die eine ältere Version festschreiben*
+
+**Behoben**
+
+* Regelbedingungen auf Attributen mit mehreren Werten (SAML2-Rolle, E-Mail-Adressen, Microsoft-Entra-ID-Gruppen) geändert: `!=` trifft nun zu, wenn keiner der Werte in der Liste ist, `=` trifft zu, wenn mindestens ein Wert in der Liste ist. *Betrifft nur Regeln, die `!=` auf diesen Attributen nutzen*
+* Login mit einer Identity-Provider-Antwort ohne Benutzerkennung oder gültige E-Mail-Adresse behoben, damit Shopware eine E-Mail-Adresse im E-Mail-Feld zugesichert wird
+* SAML2-Provider-Einstellung `requestedAuthnContext` für komplexe Identity-Provider angepasst
+* Weiterleitung für alle Flows auf die neue Host-Einstellung und bestehende einheitliche Redirect-Domain angepasst
+* Nutzung von Entity-ID und ACS-URL für JumpCloud- und SAML2-Flows auf die neue Host-Einstellung und bestehende einheitliche Redirect-Domain angepasst
+* Verbinden eines Providers im Benutzerprofil bei abweichenden E-Mail-Adressen behoben
+
 # 9.2.0
 
 **Hinzugefügt**

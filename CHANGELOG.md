@@ -1,5 +1,62 @@
 # Unreleased
 
+**Added**
+
+* Added recording of SAML2 assertions ID per client until it expires
+* Added interface `\Heptacom\AdminOpenAuth\Contract\Client\RequestHostRestrictionContract` to restrict HTTP requests to allowed hosts
+* Added error code `1763600001`, when a host outside of the list is tried to be used
+* Added error code `1795629378`, when a one-time token is redeemed in a different browser than the one that started the login, and a notification in the administration asking to restart the login in this browser
+* Added error code `1795701277` and a warning log entry, when a one-time token is redeemed on a different host than the one that started the login, and a notification in the administration with a link to the administration on that host
+* Added `LoginInterface::createOneTimeToken()` to provide a separate, short-lived one-time token for each login. *Only affects own implementations of `LoginInterface`*
+* Added cookie `heptacom_admin_open_auth_binding` to the admin login process
+* Added a confirmation when saving a rule that makes every user an administrator
+* Added a warning log entry on login whenever such a rule grants administrator rights
+* Added the rule setting `unconditionalAdminAcknowledged` to the action configuration of role assignment rules. A migration sets it to `false` for all rules that are affected at update time. A rule that is new or changed to this shape without the setting is treated as not acknowledged
+* Added recording of timings in password confirm dialog for potential debug sessions
+* Added new APP_SECRET encrypted secret field for client configuration for complex security requirements
+* Added table `heptacom_admin_open_auth_sso_refresh_token` to remember the SSO login time of refresh tokens
+* Added plugin setting `maxSsoSessionLifetime` (default: 12 hours) to allow for the force of a daily re-login. *Affects all SSO logins: unless the value is changed, a new login is needed after 12 hours*
+* Added setting "Additional administration hosts" (`additionalAllowedHosts`) to list further host names under which the administration may be reached
+* Added provider setting `trustIdpEmails` ("Trust unconfirmed email addresses") to fine-tune the compatibility with identity providers, that do not tell whether an email address is verified (e.g. SAML2, Jira, Microsoft Entra ID). It is enabled for existing providers and disabled for new ones
+* Added `User::$emailVerified`, which the OpenID Connect client fills from the `email_verified` claim
+* Added error code `HEPTACOM_ADMIN_OPEN_AUTH__USER_EMAIL_LINK_NOT_ALLOWED`, when a login matches an existing user, that has to connect the provider in the user profile first
+
+**Changed**
+
+* Raised the dependency constraint `onelogin/php-saml: ^4.5.0` to bump minimum version
+* Changed the permission label of the SSO providers to point out, that editing them is comparable to administrator permissions
+* Changed the editor permission of the SSO providers to include reading users and roles
+* Raised the minimum version of dependency `mtdowling/jmespath.php: ^2.9.4` to bump minimum version
+* Changed SAML2 assertion to only accept the `SAMLResponse` and `RelayState` from the POST body instead of the query string. *Only affects identity providers that send the response via GET*
+* Changed Microsoft Entra OIDC to limit its own requests to `graph.microsoft.com`
+* Changed Jira OAuth to limit its own requests to `api.atlassian.com` and `auth.atlassian.com`
+* Limited `@odata.nextLink` pagination of the OData request rules to 10 pages
+* Changed `LoginInterface::pop()` to expect the new one-time token instead of the state and to be used for login and confirmation. *Only affects own calls or implementations of `LoginInterface`*
+* Changed role assignment rules that make every user an administrator to need an acknowledgement
+* Added route ACL hints like the DAL checks so routes exit with a better error message
+* Changed integration of user profile to match the Shopware standard on linked clients
+* Changed the import of user pictures to be compatible with `RequestHostRestrictionContract`
+* Changed OpenID Connect logs to pass the exception as log context instead of its stack trace, so monitoring integrations can pick it up
+* Changed the user matching on login to prefer the existing link of the identity to the provider. The email address is only used on the first login of an identity and only when it is verified or trusted by the provider setting. *Only affects the first login of an identity with an unconfirmed email address on providers that are not trusted*
+* Changed the user matching to link administrators and users, that are already linked to an identity, only by connecting the provider in their user profile. *Only affects users who log in with another provider*
+* Changed the login, that links an existing user to a provider, to keep the administrator flag and roles of the user. *Only affects the first login of an existing user through a provider*
+* Changed the email rule condition to match verified or trusted email addresses only. *No effect on existing providers, as `trustIdpEmails` is enabled for them*
+* Changed the SAML2 client to use the first value of the email attribute only. *Only affects SAML2 providers that send multiple email addresses*
+* Changed `UserEmailInterface::searchUser` to require the client id. *Only affects own calls or implementations of `UserEmailInterface`*
+
+**Removed**
+
+* Removed support for `robrichards/xmlseclibs` below 4.0.1 by adding a conflict with `robrichards/xmlseclibs: <4.0.1`. *Only affects projects that pin an older version*
+
+**Fixed**
+
+* Changed rule conditions on attributes with multiple values (SAML2 role, e-mail addresses, Microsoft Entra ID groups): `!=` now matches when none of the values is in the list, `=` matches when at least one value is in the list. *Only affects rules that use `!=` on these attributes*
+* Fixed login with an identity provider response lacking a user identifier or a valid e-mail address to ensure Shopware will receive an e-mail address
+* Changed SAML2 provider setting `requestedAuthnContext` for complex identity providers
+* Changed redirects for all flows to work with the new hosts setting and the existing unified redirect domain
+* Changed usage of Entity-ID and ACS-URL for JumpCloud and SAML2 flows to work with the new hosts setting and the existing unified redirect domain
+* Fixed connecting a provider in the user profile, when the email addresses differ
+
 # 9.2.0
 
 **Added**

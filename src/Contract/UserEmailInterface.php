@@ -11,5 +11,5 @@ interface UserEmailInterface
 {
     public function add(string $userId, string $email, string $clientId, Context $context): string;
 
-    public function searchUser(array $emails, Context $context): UserCollection;
+    public function searchUser(array $emails, string $clientId, Context $context): UserCollection;
 }

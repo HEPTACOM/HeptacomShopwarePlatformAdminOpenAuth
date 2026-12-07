@@ -57,6 +57,18 @@
                 </template>
                 {% endblock %}
 
+                {% block heptacom_admin_open_auth_client_listing_page_content_entity_listing_columns_unconditional_admin %}
+                <template #column-unconditionalAdmin="{ item }">
+                    <mt-icon
+                        v-if="hasUnconditionalAdminRule(item)"
+                        color="#de294c"
+                        v-tooltip="{ message: $t('heptacom-admin-open-auth-client.unconditionalAdmin.listingTooltip') }"
+                        name="regular-exclamation-triangle"
+                        size="16px"
+                    ></mt-icon>
+                </template>
+                {% endblock %}
+
                         {% block heptacom_admin_open_auth_client_listing_page_content_entity_listing_columns_created_at %}
                 <template #column-createdAt="{ item }">
                     {{ dateFilter(item.createdAt, { hour: '2-digit', minute: '2-digit' }) }}

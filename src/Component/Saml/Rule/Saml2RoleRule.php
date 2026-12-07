@@ -7,7 +7,7 @@ namespace Heptacom\AdminOpenAuth\Component\Saml\Rule;
 use Heptacom\AdminOpenAuth\Component\Saml\Saml2UserData;
 use Heptacom\AdminOpenAuth\Contract\OAuthRuleScope;
 use Heptacom\AdminOpenAuth\Contract\RuleContract;
-use Shopware\Core\Framework\Rule\RuleComparison;
+use Heptacom\AdminOpenAuth\Service\Rule\MultiValueComparison;
 use Shopware\Core\Framework\Rule\RuleConfig;
 use Shopware\Core\Framework\Rule\RuleConstraints;
 
@@ -31,20 +31,11 @@ class Saml2RoleRule extends RuleContract
             return false;
         }
 
-        $roles = \array_map(
-            'mb_strtolower',
-            \array_filter($userData->roles)
+        return MultiValueComparison::stringArray(
+            \array_filter($userData->roles),
+            $this->roles ?? [],
+            $this->operator
         );
-
-        $expectedRoles = \array_map('mb_strtolower', $this->roles ?? []);
-
-        foreach ($roles as $role) {
-            if (RuleComparison::stringArray($role, $expectedRoles, $this->operator)) {
-                return true;
-            }
-        }
-
-        return false;
     }
 
     public function getConstraints(): array

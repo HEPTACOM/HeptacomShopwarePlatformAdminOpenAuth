@@ -6,7 +6,7 @@ namespace Heptacom\AdminOpenAuth\Component\OpenAuth\Rule;
 
 use Heptacom\AdminOpenAuth\Contract\OAuthRuleScope;
 use Heptacom\AdminOpenAuth\Contract\RuleContract;
-use Shopware\Core\Framework\Rule\RuleComparison;
+use Heptacom\AdminOpenAuth\Service\Rule\MultiValueComparison;
 use Shopware\Core\Framework\Rule\RuleConfig;
 use Shopware\Core\Framework\Rule\RuleConstraints;
 
@@ -25,23 +25,18 @@ class EmailRule extends RuleContract
     {
         $user = $scope->getUser();
 
-        $emails = \array_map(
-            'mb_strtolower',
+        if ($user->emailVerified !== true) {
+            return false;
+        }
+
+        return MultiValueComparison::stringArray(
             \array_filter([
                 $user->primaryEmail,
                 ...$user->emails,
-            ])
+            ]),
+            $this->emails ?? [],
+            $this->operator
         );
-
-        $allowedEmails = \array_map('mb_strtolower', $this->emails ?? []);
-
-        foreach ($emails as $email) {
-            if (RuleComparison::stringArray($email, $allowedEmails, $this->operator)) {
-                return true;
-            }
-        }
-
-        return false;
     }
 
     public function getConstraints(): array
