@@ -1,5 +1,7 @@
 # Unreleased
 
+# 6.0.7
+
 **Hinzugefügt**
 
 * Mitschnitt der Assertion-ID je Client bis zum Ablauf der SAML-Anfrage hinzugefügt (Übernahme aus Version 9.3.0)
