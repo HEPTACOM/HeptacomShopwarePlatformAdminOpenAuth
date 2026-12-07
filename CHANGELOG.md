@@ -1,5 +1,7 @@
 # Unreleased
 
+# 9.3.0
+
 **Added**
 
 * Added recording of SAML2 assertions ID per client until it expires
