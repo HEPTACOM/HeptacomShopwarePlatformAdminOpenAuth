@@ -1,0 +1,25 @@
+{
+  "base": "/bundles/kskheptacomadminopenauth/administration/",
+  "entryPoints": {
+    "ksk-heptacom-admin-open-auth": {
+      "css": [
+        "/bundles/kskheptacomadminopenauth/administration/css/ksk-heptacom-admin-open-auth.css"
+      ],
+      "dynamic": [],
+      "js": [
+        "/bundles/kskheptacomadminopenauth/administration/js/ksk-heptacom-admin-open-auth.js"
+      ],
+      "legacy": false,
+      "preload": []
+    }
+  },
+  "legacy": false,
+  "metadatas": {},
+  "version": [
+    "7.0.4",
+    7,
+    0,
+    4
+  ],
+  "viteServer": null
+}

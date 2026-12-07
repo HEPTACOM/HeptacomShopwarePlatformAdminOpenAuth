@@ -1,0 +1,11 @@
+{
+  "main.js": {
+    "file": "js/ksk-heptacom-admin-open-auth.js",
+    "name": "ksk-heptacom-admin-open-auth",
+    "src": "main.js",
+    "isEntry": true,
+    "css": [
+      "css/ksk-heptacom-admin-open-auth.css"
+    ]
+  }
+}
