@@ -37,33 +37,6 @@ readonly class TrustedUrlService
         return $this->generateWithBase($this->getBaseUrl(), $route, $parameters);
     }
 
-    /**
-     * @param array<string, mixed> $parameters
-     */
-    private function generateWithBase(string $baseUrl, string $route, array $parameters): string
-    {
-        $requestContext = $this->router->getContext();
-        $baseContext = RequestContext::fromUri($baseUrl);
-
-        $modifiedContext = clone $requestContext;
-        $modifiedContext->setHost($baseContext->getHost());
-        $modifiedContext->setScheme($baseContext->getScheme());
-
-        if ($modifiedContext->isSecure()) {
-            $modifiedContext->setHttpsPort($baseContext->getHttpsPort());
-        } else {
-            $modifiedContext->setHttpPort($baseContext->getHttpPort());
-        }
-
-        $this->router->setContext($modifiedContext);
-
-        try {
-            return $this->router->generate($route, $parameters, UrlGeneratorInterface::ABSOLUTE_URL);
-        } finally {
-            $this->router->setContext($requestContext);
-        }
-    }
-
     public function getBaseUrl(): string
     {
         if ($this->systemConfigService->getBool(KskHeptacomAdminOpenAuth::CONFIG_ENABLE_UNIFIED_REDIRECT_DOMAIN)) {
@@ -120,6 +93,33 @@ readonly class TrustedUrlService
         }
 
         return \rtrim($this->getBaseUrl(), '/') . '/';
+    }
+
+    /**
+     * @param array<string, mixed> $parameters
+     */
+    private function generateWithBase(string $baseUrl, string $route, array $parameters): string
+    {
+        $requestContext = $this->router->getContext();
+        $baseContext = RequestContext::fromUri($baseUrl);
+
+        $modifiedContext = clone $requestContext;
+        $modifiedContext->setHost($baseContext->getHost());
+        $modifiedContext->setScheme($baseContext->getScheme());
+
+        if ($modifiedContext->isSecure()) {
+            $modifiedContext->setHttpsPort($baseContext->getHttpsPort());
+        } else {
+            $modifiedContext->setHttpPort($baseContext->getHttpPort());
+        }
+
+        $this->router->setContext($modifiedContext);
+
+        try {
+            return $this->router->generate($route, $parameters, UrlGeneratorInterface::ABSOLUTE_URL);
+        } finally {
+            $this->router->setContext($requestContext);
+        }
     }
 
     /**
