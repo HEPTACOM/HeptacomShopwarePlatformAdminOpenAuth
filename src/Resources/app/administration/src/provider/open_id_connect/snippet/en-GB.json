@@ -8,8 +8,8 @@
                 "clientSecret": "Client secret",
                 "condition": {
                     "rule": {
-                        "authenticatedRequest": "Authenticated HTTP request",
                         "authenticatedODataRequest": "Authenticated OData request",
+                        "authenticatedRequest": "Authenticated HTTP request",
                         "jmesPathDocumentation": "JMESPath documentation"
                     }
                 },
