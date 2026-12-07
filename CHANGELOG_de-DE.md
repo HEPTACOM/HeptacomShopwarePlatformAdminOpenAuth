@@ -1,5 +1,7 @@
 # Unreleased
 
+# 9.3.0
+
 **Hinzugefügt**
 
 * Mitschnitt der Assertion-ID je Client bis zum Ablauf der SAML-Anfrage hinzugefügt
@@ -43,6 +45,8 @@
 * Die Regelbedingung E-Mail-Adresse trifft nur noch auf verifizierte oder vertraute E-Mail-Adressen zu. *Für bestehende Provider ohne Auswirkung, da `trustIdpEmails` dort aktiviert ist*
 * Der SAML2-Client verwendet nur noch den ersten Wert des E-Mail-Attributs. *Betrifft nur SAML2-Provider, die mehrere E-Mail-Adressen senden*
 * `UserEmailInterface::searchUser` erwartet nun die Client-ID. *Betrifft nur eigene Aufrufe oder Implementierungen von `UserEmailInterface`*
+* Anzeige der Passworteinstellungen im Benutzerprofil und der Passwortbestätigung für Benutzer ohne Leseberechtigung auf die Systemkonfiguration ermöglicht
+* Weiterleitung nach dem Login erwartet nun denselben aktiven Identity Provider, mit dem der Login gestartet wurde
 
 **Entfernt**
 
@@ -56,6 +60,13 @@
 * Weiterleitung für alle Flows auf die neue Host-Einstellung und bestehende einheitliche Redirect-Domain angepasst
 * Nutzung von Entity-ID und ACS-URL für JumpCloud- und SAML2-Flows auf die neue Host-Einstellung und bestehende einheitliche Redirect-Domain angepasst
 * Verbinden eines Providers im Benutzerprofil bei abweichenden E-Mail-Adressen behoben
+* Verknüpfen und Bestätigen von Identity Providern im Benutzerprofil für Benutzer ohne Berechtigungen auf die Identity-Provider-Konfiguration behoben
+* Fehlermeldung nach dem Login bei nicht-RFC-3986-konformen Werten des Parameters `redirectTo` behoben
+* Der One-Time-Token-Grant stellte auch für inaktive Benutzer ein Access-Token aus. Shopware 6.7.13 und neuer lehnen dieses Token bei jeder API-Anfrage ab, wodurch die Administration nach dem SSO-Login leer blieb; der Grant lehnt nun wie der Passwort-Grant mit `invalid_credentials` ab. Siehe [Nicky Gerritsen - Let's Talk's Beitrag auf GitHub](https://github.com/HEPTACOM/HeptacomShopwarePlatformAdminOpenAuth/pull/66)
+* Die Login-Seite der Administration ignorierte einen fehlgeschlagenen One-Time-Token-Austausch. Sie zeigt nun dieselbe Benachrichtigung wie ein fehlgeschlagener Passwort-Login an und entfernt den `state`-Parameter, damit ein Neuladen den Austausch nicht wiederholt. Siehe [Nicky Gerritsen - Let's Talk's Beitrag auf GitHub](https://github.com/HEPTACOM/HeptacomShopwarePlatformAdminOpenAuth/pull/66)
+* Die SSO-Anmeldung landet nicht mehr immer auf der Startseite der Administration, sondern öffnet wie die Passwort-Anmeldung die ursprünglich aufgerufene Seite, z. B. einen direkten Link auf eine Bestellung oder einen Kunden. Siehe [Tschasmine's Beitrag auf GitHub](https://github.com/HEPTACOM/HeptacomShopwarePlatformAdminOpenAuth/pull/67)
+* Ausgabe eines One-Time-Tokens bei parallelen Anfragen behoben, sodass nur eine Anfrage den Login erhält
+* Login behoben, der mit `Column 'refresh_token' cannot be null` fehlschlug, wenn der Identity Provider kein Refresh-Token liefert und die Einstellung zum Speichern der Benutzer-Zugriffsschlüssel aktiv ist. Siehe [GitHub-Issue #64](https://github.com/HEPTACOM/HeptacomShopwarePlatformAdminOpenAuth/issues/64)
 
 # 9.2.0
 

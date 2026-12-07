@@ -41,6 +41,7 @@ class Migration1749144978ChangeTokenRequirements extends MigrationStep
 
     public function updateDestructive(Connection $connection): void
     {
+        // The nullable `refresh_token` is applied by Migration1796300000MakeUserTokenRefreshTokenNullable
         $connection->executeStatement(
             'DROP TRIGGER IF EXISTS `heptacom_admin_open_auth_user_token_before_insert`'
         );
@@ -55,8 +56,7 @@ class Migration1749144978ChangeTokenRequirements extends MigrationStep
 
         $connection->executeStatement(
             'ALTER TABLE `heptacom_admin_open_auth_user_token`
-                CHANGE COLUMN `access_token` `access_token` MEDIUMTEXT NOT NULL,
-                CHANGE COLUMN `refresh_token` `refresh_token` MEDIUMTEXT NULL;'
+                CHANGE COLUMN `access_token` `access_token` MEDIUMTEXT NOT NULL;'
         );
     }
 }

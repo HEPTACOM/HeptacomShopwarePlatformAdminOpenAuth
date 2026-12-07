@@ -129,6 +129,8 @@
             autoRedirect: {{ heptacom_admin_auth_config('enableAutoRedirect') ? 'true' : 'false' }},
         };
 
+        window.heptacomAdminOpenAuthSettings = SSO_SHOPWARE_SETTINGS;
+
         class SsoError extends Error {
             constructor(message) {
                 super(`[HEPTACOM Admin Open Auth] ${message}`);
@@ -168,11 +170,9 @@
                     baseURL: Shopware.Context.api.apiPath
                 });
             } catch (error) {
-                if (notifyTokenError(error)) {
-                    return;
-                }
+                handleLoginFailure(error);
 
-                throw error;
+                return;
             }
 
             loginService.setBearerAuthentication({
@@ -182,10 +182,6 @@
             });
 
             redirectHandler();
-        }
-
-        function getTokenErrors(error) {
-            return error?.response?.data?.errors ?? [];
         }
 
         function getOrigin(value) {
@@ -198,46 +194,73 @@
             }
         }
 
-        /**
-         * Shows a notification for one-time token errors the user can act on and returns whether one was shown.
-         */
-        function notifyTokenError(error) {
-            const errors = getTokenErrors(error);
-            const differentHostError = errors.find((item) => String(item?.code) === '{{ constant('Heptacom\\AdminOpenAuth\\Component\\OpenAuth\\OneTimeTokenGrant::ERROR_CODE_DIFFERENT_HOST') }}');
+        const LOGIN_ERROR_SNIPPETS = {
+            2: 'messageUnsupportedGrantType',
+            3: 'messageInvalidRequest',
+            4: 'messageInvalidClient',
+            5: 'messageInvalidScope',
+            6: 'messageInvalidCredentials',
+            7: 'messageServerError',
+            8: 'messageInvalidRefreshToken',
+            9: 'messageAccessDenied',
+            10: 'messageInvalidCredentials',
+        };
 
-            if (differentHostError) {
-                const origin = getOrigin(differentHostError.detail);
+        /**
+         * Returns the message and optional actions of the notification for a failed one-time token exchange.
+         */
+        function getLoginFailureNotification(error) {
+            const apiError = error?.response?.data?.errors?.[0];
+            const code = String(apiError?.code);
+
+            if (code === '{{ constant('Heptacom\\AdminOpenAuth\\Component\\OpenAuth\\OneTimeTokenGrant::ERROR_CODE_DIFFERENT_HOST') }}') {
+                const origin = getOrigin(apiError.detail);
 
                 if (origin !== null) {
                     const adminUrl = origin + window.location.pathname + '#/login';
 
-                    Shopware.Store.get('notification').createNotification({
-                        variant: 'error',
-                        title: Shopware.Snippet.tc('global.default.error'),
-                        message: Shopware.Snippet.tc('heptacom-admin-open-auth.login.differentHost', { origin }),
+                    return {
+                        message: Shopware.Snippet?.tc('heptacom-admin-open-auth.login.differentHost', { origin }),
                         actions: [{
-                            label: Shopware.Snippet.tc('heptacom-admin-open-auth.login.openOnOrigin', { origin }),
+                            label: Shopware.Snippet?.tc('heptacom-admin-open-auth.login.openOnOrigin', { origin }),
                             method: () => {
                                 window.location.href = adminUrl;
                             },
                         }],
-                    });
-
-                    return true;
+                    };
                 }
             }
 
-            if (errors.some((item) => String(item?.code) === '{{ constant('Heptacom\\AdminOpenAuth\\Component\\OpenAuth\\OneTimeTokenGrant::ERROR_CODE_DIFFERENT_BROWSER') }}')) {
-                Shopware.Store.get('notification').createNotification({
-                    variant: 'error',
-                    title: Shopware.Snippet.tc('global.default.error'),
-                    message: Shopware.Snippet.tc('heptacom-admin-open-auth.login.differentBrowser'),
-                });
-
-                return true;
+            if (code === '{{ constant('Heptacom\\AdminOpenAuth\\Component\\OpenAuth\\OneTimeTokenGrant::ERROR_CODE_DIFFERENT_BROWSER') }}') {
+                return {
+                    message: Shopware.Snippet?.tc('heptacom-admin-open-auth.login.differentBrowser'),
+                };
             }
 
-            return false;
+            const snippet = LOGIN_ERROR_SNIPPETS[parseInt(code, 10)];
+
+            // same wording as a failed password login; the server text is only a fallback
+            return {
+                message: (snippet && Shopware.Snippet?.tc(`sw-login.index.${snippet}`))
+                    || apiError?.detail || apiError?.title || error?.message || 'Unknown error',
+            };
+        }
+
+        function handleLoginFailure(error) {
+            // the one-time token is spent, so a reload must not retry the exchange
+            const url = new URL(window.location.href);
+            url.searchParams.delete('state');
+            window.history.replaceState(window.history.state, '', url);
+
+            const notification = getLoginFailureNotification(error);
+
+            console.error(new SsoError(`Login failed: ${notification.message}`));
+
+            Shopware.Store.get('notification').createNotification({
+                variant: 'error',
+                title: Shopware.Snippet?.tc('global.default.error') ?? 'Error',
+                ...notification,
+            });
         }
 
         async function getShopwareService(serviceName, timeout = 10000) {
@@ -317,8 +340,28 @@
 
             // check for login token
             checkLogin(() => {
-                window.location = window.location.origin + window.location.pathname;
+                window.location = window.location.origin + window.location.pathname + getPreviousRouteHash();
             }).then();
+        }
+
+        /**
+         * Route the admin router guard saved before it sent the user to the login page.
+         * @returns {string}
+         */
+        function getPreviousRouteHash() {
+            try {
+                const previousRoute = JSON.parse(sessionStorage.getItem('sw-admin-previous-route'));
+                sessionStorage.removeItem('sw-admin-previous-route');
+                const fullPath = previousRoute?.fullPath;
+
+                if (typeof fullPath === 'string' && fullPath.startsWith('/') && !fullPath.startsWith('//') && !fullPath.startsWith('/login')) {
+                    return '#' + fullPath;
+                }
+            } catch (e) {
+                // malformed value: fall back to the start page
+            }
+
+            return '';
         }
 
         function handleInactivityRoute() {

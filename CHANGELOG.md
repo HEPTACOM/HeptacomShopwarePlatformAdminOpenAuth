@@ -1,5 +1,7 @@
 # Unreleased
 
+# 9.3.0
+
 **Added**
 
 * Added recording of SAML2 assertions ID per client until it expires
@@ -43,6 +45,8 @@
 * Changed the email rule condition to match verified or trusted email addresses only. *No effect on existing providers, as `trustIdpEmails` is enabled for them*
 * Changed the SAML2 client to use the first value of the email attribute only. *Only affects SAML2 providers that send multiple email addresses*
 * Changed `UserEmailInterface::searchUser` to require the client id. *Only affects own calls or implementations of `UserEmailInterface`*
+* Changed display of the password settings in the user profile and the password confirmation for users without requiring permission to read the system configuration
+* Changed the redirect after login to expect the same active identity provider the login was started with
 
 **Removed**
 
@@ -56,6 +60,13 @@
 * Changed redirects for all flows to work with the new hosts setting and the existing unified redirect domain
 * Changed usage of Entity-ID and ACS-URL for JumpCloud and SAML2 flows to work with the new hosts setting and the existing unified redirect domain
 * Fixed connecting a provider in the user profile, when the email addresses differ
+* Fixed linking and confirming identity providers in the user profile for users without permissions on the identity provider configuration
+* Fixed an error message after login for non-RFC-3986-compliant values of the `redirectTo` parameter
+* Fixed the one-time token grant issuing an access token to an inactive user. Shopware 6.7.13 and later reject that token on every API request, which left the administration blank after an SSO login; the grant now refuses with `invalid_credentials` like the password grant does. See [Nicky Gerritsen - Let's Talk's contribution on GitHub](https://github.com/HEPTACOM/HeptacomShopwarePlatformAdminOpenAuth/pull/66)
+* Fixed the administration login page ignoring a failed one-time token exchange. It now shows the same notification as a failed password login and drops the `state` parameter, so a reload does not retry it. See [Nicky Gerritsen - Let's Talk's contribution on GitHub](https://github.com/HEPTACOM/HeptacomShopwarePlatformAdminOpenAuth/pull/66)
+* Fixed the SSO login always landing on the administration start page; it now opens the page the user originally requested, e.g. a deep link to an order or customer, like the password login does. See [Tschasmine's contribution on GitHub](https://github.com/HEPTACOM/HeptacomShopwarePlatformAdminOpenAuth/pull/67)
+* Fixed handing out a one-time token to parallel requests, so only one request receives the login
+* Fixed login failing with `Column 'refresh_token' cannot be null` when the identity provider returns no refresh token and the setting to store user access keys is enabled. See [GitHub issue #64](https://github.com/HEPTACOM/HeptacomShopwarePlatformAdminOpenAuth/issues/64)
 
 # 9.2.0
 

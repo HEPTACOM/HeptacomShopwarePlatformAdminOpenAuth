@@ -5,18 +5,10 @@ const { Component } = Shopware;
 Component.override('sw-verify-user-modal', {
     template,
 
-    inject: ['systemConfigApiService'],
-
     data() {
         return {
-            denyPasswordLogin: false,
+            denyPasswordLogin: window.heptacomAdminOpenAuthSettings?.disablePasswordLogin ?? false,
         };
-    },
-
-    created() {
-        this.systemConfigApiService.getValues('KskHeptacomAdminOpenAuth.config').then((response) => {
-            this.denyPasswordLogin = response['KskHeptacomAdminOpenAuth.config.denyPasswordLogin'];
-        });
     },
 
     methods: {

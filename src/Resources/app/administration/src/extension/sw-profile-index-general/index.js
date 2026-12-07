@@ -6,22 +6,17 @@ Component.override('sw-profile-index-general', {
     template,
 
     inject: [
-        'systemConfigApiService',
         'loginService'
     ],
 
     data() {
         return {
-            denyPasswordLogin: false,
+            denyPasswordLogin: window.heptacomAdminOpenAuthSettings?.disablePasswordLogin ?? false,
             userId: null,
         }
     },
 
     created() {
-        this.systemConfigApiService.getValues('KskHeptacomAdminOpenAuth.config').then((response) => {
-            this.denyPasswordLogin = response['KskHeptacomAdminOpenAuth.config.denyPasswordLogin'];
-        });
-
         this.userId = Shopware.Store.get('session')?.currentUser.id;
     },
 });
