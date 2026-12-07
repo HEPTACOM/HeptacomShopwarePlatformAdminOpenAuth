@@ -51,6 +51,15 @@ abstract class AuthorizationMiddleware implements HttpClientMiddlewareInterface
         return $handler->sendRequest($request);
     }
 
+    abstract protected function storeRefreshedToken(TokenPair $token): void;
+
+    abstract protected function getToken(): ?TokenPair;
+
+    protected function needsRefresh(TokenPair $token): bool
+    {
+        return $token->expiresAt !== null && new \DateTime() > $token->expiresAt;
+    }
+
     private function assertHostAllowed(RequestInterface $request): void
     {
         if (!$this->client instanceof RequestHostRestrictionContract) {
@@ -63,14 +72,5 @@ abstract class AuthorizationMiddleware implements HttpClientMiddlewareInterface
         if ($host === '' || !\in_array($host, $allowedHosts, true)) {
             throw new RequestHostNotAllowedException($host, $this->client::class, 1763600001);
         }
-    }
-
-    abstract protected function storeRefreshedToken(TokenPair $token): void;
-
-    abstract protected function getToken(): ?TokenPair;
-
-    protected function needsRefresh(TokenPair $token): bool
-    {
-        return $token->expiresAt !== null && new \DateTime() > $token->expiresAt;
     }
 }
