@@ -67,7 +67,6 @@ final class ClientRedirectRoute extends AbstractController
         $clientCriteria = new Criteria([$clientId]);
         $clientCriteria->addFilter(new EqualsFilter('active', true));
         $clientCriteria->getAssociation('rules')->addSorting(new FieldSorting('position', FieldSorting::ASCENDING));
-        $clientCriteria->addAssociation('rules.aclRoles');
 
         /** @var ClientEntity|null $client */
         $client = $this->clientsRepository->search($clientCriteria, $context)->first();
