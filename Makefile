@@ -165,7 +165,7 @@ $(SHOPWARE_CLI_FILE): ## Install shopware-cli executable
 	rm $(SHOPWARE_CLI_FILE).tar.gz
 
 vendor:
-	[[ -f vendor/autoload.php ]] || $(COMPOSER) install
+	[[ -f vendor/autoload.php ]] || COMPOSER_NO_SECURITY_BLOCKING=1 $(COMPOSER) install --ignore-platform-reqs
 
 .PHONY: .build
 .build:

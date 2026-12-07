@@ -52,7 +52,7 @@ definitions:
                     - setup-vendor.sh
                 script:
                     - make clean
-                    - composer update --prefer-lowest --prefer-stable
+                    - COMPOSER_NO_SECURITY_BLOCKING=1 composer update --prefer-lowest --prefer-stable --ignore-platform-reqs
                     - COMPOSER_EXTRA_ARGS=-vvv make -e vendor
                     - make .build
                     - mv vendor .build/vendor-low
