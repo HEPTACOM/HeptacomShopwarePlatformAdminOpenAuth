@@ -301,11 +301,7 @@ class Saml2ServiceProviderService
             $classRef = $classRefs !== false && $classRefs->length === 1 ? \trim((string) $classRefs->item(0)?->textContent) : '';
 
             if (!\in_array($classRef, $requested, true)) {
-                throw new OneLoginSaml2Error(\sprintf(
-                    'Invalid response: authentication context "%s" does not match the requested ones (%s)',
-                    $classRef,
-                    \implode(', ', $requested)
-                ));
+                throw new OneLoginSaml2Error(\sprintf('Invalid response: authentication context "%s" does not match the requested ones (%s)', $classRef, \implode(', ', $requested)));
             }
         }
     }
