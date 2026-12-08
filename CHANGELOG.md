@@ -1,5 +1,10 @@
 # Unreleased
 
+**Fixed**
+
+* Fixed SSO login of inactive users, as Shopware did not backport [Pull Request #17883](https://github.com/shopware/shopware/pull/17883)
+* Fixed a spent `state` of a failed login being sent again on retry, which led to an "Expired" error
+
 # 6.0.7
 
 **Added**
