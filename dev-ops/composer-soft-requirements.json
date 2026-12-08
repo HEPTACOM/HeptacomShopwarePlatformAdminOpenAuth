@@ -14,6 +14,7 @@
         "Symfony\\Component\\EventDispatcher\\Attribute\\AsEventListener",
         "Symfony\\Component\\EventDispatcher\\EventDispatcherInterface",
         "Symfony\\Component\\EventDispatcher\\EventSubscriberInterface",
+        "Symfony\\Component\\HttpFoundation\\Cookie",
         "Symfony\\Component\\HttpFoundation\\Exception\\BadRequestException",
         "Symfony\\Component\\HttpFoundation\\JsonResponse",
         "Symfony\\Component\\HttpFoundation\\RedirectResponse",
@@ -21,6 +22,8 @@
         "Symfony\\Component\\HttpFoundation\\RequestStack",
         "Symfony\\Component\\HttpFoundation\\Response",
         "Symfony\\Component\\HttpKernel\\Event\\RequestEvent",
+        "Symfony\\Component\\HttpKernel\\Event\\ResponseEvent",
+        "Symfony\\Component\\HttpKernel\\Exception\\AccessDeniedHttpException",
         "Symfony\\Component\\HttpKernel\\Exception\\NotFoundHttpException",
         "Symfony\\Component\\HttpKernel\\KernelEvents",
         "Symfony\\Component\\Messenger\\Attribute\\AsMessageHandler",
@@ -40,7 +43,13 @@
         "Phar",
         "Reflection",
         "SPL",
-        "standard"
+        "standard",
+        "fileinfo",
+        "hash",
+        "random",
+        "dom",
+        "filter",
+        "libxml"
     ],
     "scan-files" : []
 }
