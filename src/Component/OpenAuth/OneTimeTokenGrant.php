@@ -38,6 +38,7 @@ final class OneTimeTokenGrant extends PasswordGrant
         private readonly LoginInterface $login,
         private readonly LoginBrowserBinding $loginBrowserBinding,
         private readonly LoggerInterface $logger,
+        private readonly string $shopwareVersion,
     ) {
         parent::__construct($userRepository, $refreshTokenRepository);
     }
@@ -69,8 +70,8 @@ final class OneTimeTokenGrant extends PasswordGrant
             throw OAuthServerException::invalidRequest('one_time_token', 'Expired');
         }
 
-        // Shopware rejects an inactive user on every API request, so a token would only leave the administration blank
-        if ($loginState->user?->getActive() !== true) {
+        /* @see https://github.com/shopware/shopware/pull/17883 */
+        if (\version_compare($this->shopwareVersion, '6.7.13.0', '>=') && $loginState->user?->getActive() !== true) {
             throw OAuthServerException::invalidCredentials();
         }
 

@@ -24,6 +24,7 @@ final readonly class ApiAuthentication implements EventSubscriberInterface
         private LoginInterface $login,
         private LoginBrowserBinding $loginBrowserBinding,
         private LoggerInterface $logger,
+        private string $shopwareVersion,
     ) {
     }
 
@@ -51,6 +52,7 @@ final readonly class ApiAuthentication implements EventSubscriberInterface
             $this->login,
             $this->loginBrowserBinding,
             $this->logger,
+            $this->shopwareVersion,
         );
         $passwordGrant->setRefreshTokenTTL($oneWeekInterval);
 

@@ -177,9 +177,10 @@ services:
 
     Heptacom\AdminOpenAuth\Subscriber\ApiAuthentication:
         arguments:
-            - '@shopware.api.authorization_server'
-            - '@Shopware\Core\Framework\Api\OAuth\UserRepository'
-            - '@Heptacom\AdminOpenAuth\Component\OpenAuth\SsoSessionTracker'
+            $authorizationServer: '@shopware.api.authorization_server'
+            $userRepository: '@Shopware\Core\Framework\Api\OAuth\UserRepository'
+            $ssoSessionTracker: '@Heptacom\AdminOpenAuth\Component\OpenAuth\SsoSessionTracker'
+            $shopwareVersion: '%kernel.shopware_version%'
 
     Heptacom\AdminOpenAuth\Service\UserResolver:
         arguments:
