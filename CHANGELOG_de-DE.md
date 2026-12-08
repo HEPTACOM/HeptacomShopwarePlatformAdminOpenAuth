@@ -1,5 +1,9 @@
 # Unreleased
 
+**Behoben**
+
+* Inaktivitäts-Login ohne Login-Buttons behoben, wenn die Administration in einem Hintergrund-Tab lädt und gedrosselte Timer den Inaktivitäts-Login einhängen, bevor die Komponentensuche installiert ist (GitHub Issue #69)
+
 # 9.3.0
 
 **Hinzugefügt**

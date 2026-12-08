@@ -364,14 +364,31 @@
             return '';
         }
 
+        /**
+         * The mixin is installed by a timer, which browsers throttle in background tabs.
+         * A page loaded there can mount the inactivity login before the mixin exists,
+         * so fall back to the instance the router holds for the current route.
+         */
+        function getInactivityLoginComponent(container) {
+            if (container.__hcInactivityLoginComponent__) {
+                return container.__hcInactivityLoginComponent__;
+            }
+
+            const matched = Shopware.Application.view?.router?.currentRoute?.value?.matched ?? [];
+            const instance = matched[matched.length - 1]?.instances?.default;
+
+            return instance?.$el === container ? instance : null;
+        }
+
         function handleInactivityRoute() {
             const container = document.querySelector('.sw-inactivity-login');
-            if (!container || !container.__hcInactivityLoginComponent__) {
+            const inactivityLogin = container ? getInactivityLoginComponent(container) : null;
+
+            if (!inactivityLogin) {
                 console.error('Could not find inactivity login container.');
                 return;
             }
 
-            const inactivityLogin = container.__hcInactivityLoginComponent__;
             inactivityLogin.isLoading = true;
 
             // add login buttons

@@ -1,5 +1,9 @@
 # Unreleased
 
+**Fixed**
+
+* Fixed the inactivity login showing no login buttons when the administration loads in a background tab, where throttled timers let the inactivity login mount before the component lookup is installed (GitHub Issue #69)
+
 # 9.3.0
 
 **Added**
