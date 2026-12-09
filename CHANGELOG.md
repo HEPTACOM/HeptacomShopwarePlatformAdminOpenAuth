@@ -1,5 +1,7 @@
 # Unreleased
 
+# 9.3.1
+
 **Fixed**
 
 * Fixed SSO login of inactive users on Shopware before 6.7.13.0, where Shopware itself still allows them to log in. The check is now applied from Shopware 6.7.13.0 on, as the core enforces it from there

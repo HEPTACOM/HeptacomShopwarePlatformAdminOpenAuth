@@ -1,5 +1,7 @@
 # Unreleased
 
+# 9.3.1
+
 **Behoben**
 
 * Anmeldung inaktiver Benutzer per SSO behoben für Shopware vor 6.7.13.0, wo Shopware diese selbst noch anmelden lässt. Die Prüfung gilt jetzt ab Shopware 6.7.13.0, da der Kern sie ab dort erzwingt
