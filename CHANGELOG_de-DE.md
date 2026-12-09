@@ -1,5 +1,10 @@
 # Unreleased
 
+**Behoben**
+
+* Anmeldung inaktiver Benutzer per SSO behoben, da Shopware die Änderung aus 6.7 in [Pull Request #17883](https://github.com/shopware/shopware/pull/17883) nicht in ältere Versionen übernommen hat
+* Behoben, dass ein verbrauchter `state` eines fehlgeschlagenen Logins beim erneuten Versuch noch einmal gesendet wurde, was zu einem "Expired"-Fehler führte
+
 # 6.0.7
 
 **Hinzugefügt**

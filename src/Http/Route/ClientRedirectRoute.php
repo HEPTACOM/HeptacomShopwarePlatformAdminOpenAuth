@@ -119,8 +119,9 @@ final class ClientRedirectRoute extends AbstractController
             $targetUrl .= ':' . $targetUrlParts['port'];
         }
 
+        // an existing `state` is replaced
         $targetUrl .= $targetUrlParts['path']
-            . '?' . \ltrim($targetUrlParts['query'] . '&state=' . \urlencode($oneTimeToken), '&')
+            . '?' . \ltrim((string) \preg_replace('/(^|&)state=[^&]*/', '', $targetUrlParts['query']) . '&state=' . \urlencode($oneTimeToken), '&')
             . '#' . $targetUrlParts['fragment'];
 
         return $targetUrl;
