@@ -1,5 +1,7 @@
 # Unreleased
 
+# 6.0.8
+
 **Behoben**
 
 * Anmeldung inaktiver Benutzer per SSO behoben, da Shopware die Änderung aus 6.7 in [Pull Request #17883](https://github.com/shopware/shopware/pull/17883) nicht in ältere Versionen übernommen hat

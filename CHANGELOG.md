@@ -1,5 +1,7 @@
 # Unreleased
 
+# 6.0.8
+
 **Fixed**
 
 * Fixed SSO login of inactive users, as Shopware did not backport [Pull Request #17883](https://github.com/shopware/shopware/pull/17883)
