@@ -95,7 +95,6 @@ final readonly class Login implements LoginInterface
         }
 
         $criteria = new Criteria();
-        $criteria->addAssociation('user');
         $criteria->addFilter(new EqualsFilter('oneTimeTokenHash', LoginBrowserBinding::hash($oneTimeToken)));
         $criteria->addFilter(new NotFilter(NotFilter::CONNECTION_AND, [
             new EqualsFilter('userId', null),
