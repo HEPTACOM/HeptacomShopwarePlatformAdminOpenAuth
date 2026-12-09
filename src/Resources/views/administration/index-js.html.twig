@@ -430,7 +430,9 @@
          */
         function addRedirectToUrl(route) {
             const url = new URL(route);
-            url.searchParams.set('redirectTo', window.location.pathname + window.location.search + window.location.hash);
+            const current = new URL(window.location.href);
+            current.searchParams.delete('state');
+            url.searchParams.set('redirectTo', current.pathname + current.search + current.hash);
 
             return url.toString();
         }

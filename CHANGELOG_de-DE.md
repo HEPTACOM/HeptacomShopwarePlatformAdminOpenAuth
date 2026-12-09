@@ -1,5 +1,10 @@
 # Unreleased
 
+**Behoben**
+
+* Anmeldung inaktiver Benutzer per SSO behoben für Shopware vor 6.7.13.0, wo Shopware diese selbst noch anmelden lässt. Die Prüfung gilt jetzt ab Shopware 6.7.13.0, da der Kern sie ab dort erzwingt
+* Behoben, dass ein verbrauchter `state` eines fehlgeschlagenen Logins beim erneuten Versuch noch einmal gesendet wurde, was zu einem "Expired"-Fehler führte
+
 # 9.3.0
 
 **Hinzugefügt**
