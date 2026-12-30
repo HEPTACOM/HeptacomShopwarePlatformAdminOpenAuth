@@ -332,6 +332,12 @@
                 // initiate auto redirect
                 handleAutoRedirect(data.clients);
 
+                if (container.hasAttribute('data-heptacom-sso-initialized')) {
+                    return;
+                }
+
+                container.setAttribute('data-heptacom-sso-initialized', 'true');
+
                 // add login buttons
                 data.clients.forEach(function (item) {
                     container.appendChild(createButton(item.name, item.url));

@@ -1,5 +1,9 @@
 # Unreleased
 
+**Fixed**
+
+* Fixed duplicate login buttons on the administration login page, when the login route is entered again without a page reload
+
 # 9.3.1
 
 **Fixed**
