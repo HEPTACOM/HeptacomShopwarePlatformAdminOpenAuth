@@ -1,5 +1,9 @@
 # Unreleased
 
+**Behoben**
+
+* Doppelte Login-Buttons auf der Login-Seite der Administration behoben, wenn die Login-Route ohne Neuladen der Seite erneut aufgerufen wird
+
 # 9.3.1
 
 **Behoben**
